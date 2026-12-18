@@ -98,7 +98,7 @@ async function loadPublic(){
  const [c,d,t,m,p,s]=await Promise.all([sb.from("classes").select("*").order("position"),sb.from("disciplines").select("*").order("position"),sb.from("public_teachers").select("*"),sb.from("masterclasses").select("id,title,speaker,starts_at").order("starts_at"),sb.from("site_projects").select("*").order("position"),sb.from("app_settings").select("*")]);
  S.classes=c.data||[];S.discs=d.data||[];S.teachers=t.data||[];S.mcs=m.data||[];S.proj=p.data||[];S.set=Object.fromEntries((s.data||[]).map(x=>[x.key,x.value]));S.loaded=true}
 async function loadMe(){
- const {data:{session}}=await sb.auth.getSession();S.session=session;S.me=null;S.enr=null;
+ const {data:{session}}=await sb.auth.getSession();S.session=session;if(session&&session.provider_token){try{sessionStorage.setItem("gtok",JSON.stringify({t:session.provider_token,e:Date.now()+3300000}))}catch(e){}}S.me=null;S.enr=null;
  if(!session)return;
  const {data:p}=await sb.from("profiles").select("*").eq("id",session.user.id).single();S.me=p;
  if(p&&p.role==="apprenant"&&p.registered){const {data:e}=await sb.from("enrollments").select("*").eq("learner_id",p.id).maybeSingle();S.enr=e}}
@@ -224,6 +224,7 @@ async function boot(){
  sb.auth.onAuthStateChange(async(ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){const was=S.me?.id;await loadMe();if(S.me?.id!==was){T.ready=false;T.loading=false;L.ready=false;L.loading=false}if(S.me?.role==="admin"&&!S.adm.ready)loadAdmin();render()}});
 }
 
+
 /* ================= ESPACE FORMATEUR ================= */
 const T={ready:false,loading:false,tab:"pres",sel:"",disc:"",hw:"",sup:"",pm:10,pmsg:"",reason:"",m1:"",m2:"",ac:15,cond:{},checks:[],f:{}};
 const stageOf=s=>{if(!s)return"none";if(s.status==="annulee")return"annulee";if(s.status==="terminee")return"done";if(s.status==="programmee")return"idle";
@@ -265,8 +266,8 @@ const discOpts=sel=>T.myD.map(d=>`<option value="${d}" ${d===sel?"selected":""}>
 
 /* --- programmation --- */
 function tProg(){const up=T.sessions.filter(s=>s.status==="programmee"||s.status==="en_cours"),days={};up.forEach(s=>{(days[dayL(s.starts_at)]=days[dayL(s.starts_at)]||[]).push(s)});
- return`<div class="card"><h3>Nouvelle séance</h3><div class="split"><div><label class="f">Discipline</label><select id="ns_d">${discOpts(T.disc)}</select><label class="f">Titre</label><input id="ns_t"><label class="f">Date et heure</label><input id="ns_h" type="datetime-local"></div><div><label class="f">Lien Google Meet, partie 1</label><input id="ns_1" placeholder="https://meet.google.com/…"><label class="f">Lien Google Meet, partie 2 (après la pause)</label><input id="ns_2" placeholder="https://meet.google.com/…"></div></div><p class="sm mut">Meet gratuit coupe à 60 minutes : pour une séance plus longue, créez deux réunions et collez les deux liens.</p><button class="btn sq fill" onclick="nsAdd()">Programmer</button></div>
- ${Object.entries(days).map(([d,L])=>`<h3 style="margin-top:18px;text-transform:capitalize">${d}</h3>${L.map(s=>`<div class="card"><div class="row sp"><span><b>${hh(s.starts_at)}</b> · ${esc(s.title)}<br><span class="sm mut">${esc(dname(s.discipline_id))} · ${SL[stageOf(s)]}</span></span>${s.status==="programmee"?`<span class="row"><input type="datetime-local" id="pp_${s.id}" style="max-width:210px"><button class="btn sq" onclick="nsPost('${s.id}')">Reporter</button><button class="btn sq" onclick="nsCancel('${s.id}')">Annuler</button></span>`:`<span class="pill hot">En cours</span>`}</div></div>`).join("")}`).join("")||"<p class='mut'>Aucune séance programmée.</p>"}`}
+ return`<div class="card"><h3>Nouvelle séance</h3><div class="split"><div><label class="f">Discipline</label><select id="ns_d">${discOpts(T.disc)}</select><label class="f">Titre</label><input id="ns_t"><label class="f">Date et heure</label><input id="ns_h" type="datetime-local"></div><div><label class="f">Lien Google Meet, partie 1</label><input id="ns_1" placeholder="https://meet.google.com/…"><label class="f">Lien Google Meet, partie 2 (après la pause)</label><input id="ns_2" placeholder="https://meet.google.com/…"></div></div><p class="sm mut">Meet gratuit coupe à 60 minutes : pour une séance plus longue, créez deux réunions et collez les deux liens.</p><div class="row"><button class="btn sq" onclick="gMeet('new')">Créer les liens Meet avec Google Agenda</button><button class="btn sq fill" onclick="nsAdd()">Programmer</button></div></div>
+ ${Object.entries(days).map(([d,L])=>`<h3 style="margin-top:18px;text-transform:capitalize">${d}</h3>${L.map(s=>`<div class="card"><div class="row sp"><span><b>${hh(s.starts_at)}</b> · ${esc(s.title)}<br><span class="sm mut">${esc(dname(s.discipline_id))} · ${SL[stageOf(s)]}</span></span>${s.status==="programmee"?`<span class="row"><input type="datetime-local" id="pp_${s.id}" style="max-width:210px"><button class="btn sq" onclick="nsPost('${s.id}')">Reporter</button><button class="btn sq" onclick="nsCancel('${s.id}')">Annuler</button><button class="btn sq" onclick="waClass('${s.id}')">WhatsApp</button></span>`:`<span class="pill hot">En cours</span>`}</div></div>`).join("")}`).join("")||"<p class='mut'>Aucune séance programmée.</p>"}`}
 function nsAdd(){const t=$("#ns_t").value,h=$("#ns_h").value;if(!t.trim()||!h)return toast("Titre et date obligatoires.");T.disc=$("#ns_d").value;
  run(()=>sb.rpc("create_session",{p_disc:T.disc,p_title:t,p_starts:new Date(h).toISOString(),p_meet1:$("#ns_1").value,p_meet2:$("#ns_2").value}),"Séance programmée.",loadTeacher)}
 function nsCancel(id){if(confirm("Annuler cette séance ? Les apprenants seront prévenus."))run(()=>sb.rpc("cancel_session",{p_session:id}),"Séance annulée.",loadTeacher)}
@@ -279,7 +280,7 @@ function tPres(){const cand=T.sessions.filter(s=>s.status!=="annulee").sort((a,b
  const s=T.sessions.find(x=>x.id===T.sel)||cand[0];if(T.sel!==s.id){T.sel=s.id;T.m1=s.meet_url_1||"";T.m2=s.meet_url_2||"";T.ac=s.auto_close_minutes||15;loadChecks()}
  const st=stageOf(s),ro=rosterOf(s.discipline_id),has=(l,id)=>T.checks.some(c=>c.session_id===s.id&&c.learner_id===id&&c.list_no===l);
  const openAt={1:s.list1_opened_at,2:s.list2_opens_at,3:s.list3_opened_at},closed=l=>openAt[l]&&Date.now()>new Date(openAt[l]).getTime()+s.auto_close_minutes*60000,openL=l=>openAt[l]&&Date.now()>=new Date(openAt[l]).getTime()&&!closed(l);
- const ctrl=st==="idle"?`<div class="split"><div><label class="f">Lien Meet, partie 1</label><input value="${esc(T.m1)}" oninput="T.m1=this.value"><label class="f">Lien Meet, partie 2</label><input value="${esc(T.m2)}" oninput="T.m2=this.value"></div><div><label class="f">Fermeture automatique de chaque appel (minutes)</label><input type="number" min="1" max="60" value="${T.ac}" oninput="T.ac=this.value"><div class="warnb">Meet gratuit coupe à 60 minutes. Au-delà, utilisez la partie 2 après la pause.</div></div></div><button class="btn fill" onclick="tStart('${s.id}')">Lancer le cours</button>`
+ const ctrl=st==="idle"?`<div class="split"><div><label class="f">Lien Meet, partie 1</label><input value="${esc(T.m1)}" oninput="T.m1=this.value"><label class="f">Lien Meet, partie 2</label><input value="${esc(T.m2)}" oninput="T.m2=this.value"></div><div><label class="f">Fermeture automatique de chaque appel (minutes)</label><input type="number" min="1" max="60" value="${T.ac}" oninput="T.ac=this.value"><div class="warnb">Meet gratuit coupe à 60 minutes. Au-delà, utilisez la partie 2 après la pause.</div></div></div><div class="row"><button class="btn sq" onclick="gMeet('${s.id}')">Créer les liens Meet avec Google Agenda</button><button class="btn fill" onclick="tStart('${s.id}')">Lancer le cours</button></div>`
  :st==="l1"?`<p class="sm">L’appel d’entrée est ouvert. Quand vous voulez, lancez la pause :</p><div class="row"><input type="number" min="1" max="60" style="max-width:90px" value="${T.pm}" oninput="T.pm=this.value"><span class="sm">minutes</span><input placeholder="Message (facultatif)" value="${esc(T.pmsg)}" oninput="T.pmsg=this.value" style="max-width:260px"><button class="btn fill" onclick="tPause('${s.id}')">Lancer la pause</button></div>`
  :st==="pause"?`<p>Reprise dans</p><div class="timer">${clock(new Date(s.pause_ends_at)-Date.now())}</div><p class="sm mut">L’appel 2 s’ouvre automatiquement à la fin du compte à rebours.</p>`
  :st==="p2"?`<p class="sm">Partie 2 en cours. Ouvrez l’appel de sortie quand vous terminez.</p><button class="btn fill" onclick="tL3('${s.id}')">Ouvrir l’appel de sortie</button>`
@@ -389,6 +390,30 @@ function lNotes(){const n=L.notes;setTimeout(()=>markRead(n),1500);return(n.map(
 setInterval(async()=>{if(S.pg!=="dash"||!S.me||document.hidden)return;const ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);
  if(S.me.role==="formateur"&&T.ready&&T.tab==="pres"){if(!typing){await loadChecks();const r=await sb.from("sessions").select("*").in("discipline_id",T.myD).order("starts_at");if(r.data)T.sessions=r.data;render()}}
  else if(S.me.role==="apprenant"&&L.ready&&L.tab==="cours"){if(!typing){const t=Date.now();if(!window.__lp||t-window.__lp>5000){window.__lp=t;await pollLearner()}render()}}},1000);
+
+/* --- Google Agenda / Meet --- */
+function gTok(){try{const o=JSON.parse(sessionStorage.getItem("gtok")||"null");return o&&o.e>Date.now()?o.t:null}catch(e){return null}}
+async function gMeet(id){
+ let t=gTok();
+ if(!t){try{sessionStorage.setItem("gback",location.hash||"")}catch(e){}
+  toast("Autorisation Google Agenda requise : redirection…");
+  const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,scopes:"https://www.googleapis.com/auth/calendar.events",queryParams:{prompt:"consent",access_type:"online"}}});if(error)toast(error.message);return}
+ let title,start;
+ if(id==="new"){title=$("#ns_t").value.trim();const h=$("#ns_h").value;if(!title||!h)return toast("Renseignez d’abord le titre et la date.");start=new Date(h)}
+ else{const s=T.sessions.find(x=>x.id===id);title=s.title;start=new Date(s.starts_at)}
+ const mk=async(name,st)=>{const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=none",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({summary:"Heartist Academy · "+name,start:{dateTime:st.toISOString()},end:{dateTime:new Date(st.getTime()+3600000).toISOString()},conferenceData:{createRequest:{requestId:crypto.randomUUID(),conferenceSolutionKey:{type:"hangoutsMeet"}}}})});
+  const j=await r.json();if(!r.ok){if(r.status===401){sessionStorage.removeItem("gtok")}throw new Error(j.error?.message||"Erreur Google Agenda")}return j.hangoutLink||""};
+ try{toast("Création des réunions…");
+  const l1=await mk(title+" (partie 1)",start),l2=await mk(title+" (partie 2)",new Date(start.getTime()+4200000));
+  if(id==="new"){$("#ns_1").value=l1;$("#ns_2").value=l2}else{T.m1=l1;T.m2=l2;render()}
+  toast("Liens Meet créés et ajoutés à votre agenda Google.")}catch(e){toast(e.message)}}
+
+/* --- rappel WhatsApp (envoi manuel en un clic par apprenant) --- */
+function waClass(id){const s=T.sessions.find(x=>x.id===id),ro=rosterOf(s.discipline_id);
+ const msg=`Bonjour, rappel Heartist Academy : ${s.title}, le ${new Date(s.starts_at).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} à ${hh(s.starts_at)}. Connectez-vous sur la plateforme pour rejoindre le cours et cocher votre présence.`;
+ const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:#000c;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";
+ d.innerHTML=`<div class="card" style="max-width:480px;width:100%;max-height:80vh;overflow:auto;background:#111"><div class="row sp"><h3>Rappel WhatsApp</h3><button class="btn sq" id="wax">Fermer</button></div><p class="sm mut">Un clic ouvre WhatsApp avec le message prêt à envoyer.</p>${ro.map(r=>{const n=(r.whatsapp||"").replace(/\D/g,"");return`<div class="row sp" style="padding:6px 0"><span>${esc(r.full_name)}</span>${n?`<a class="btn sq fill" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">Envoyer</a>`:`<span class="sm mut">pas de numéro</span>`}</div>`}).join("")||"<p class='mut'>Aucun apprenant inscrit.</p>"}</div>`;
+ document.body.appendChild(d);d.querySelector("#wax").onclick=()=>d.remove()}
 
 boot();
 </script>
