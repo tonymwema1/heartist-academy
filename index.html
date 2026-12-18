@@ -103,7 +103,8 @@ async function loadMe(){
  const {data:p}=await sb.from("profiles").select("*").eq("id",session.user.id).single();S.me=p;
  if(p&&p.role==="apprenant"&&p.registered){const {data:e}=await sb.from("enrollments").select("*").eq("learner_id",p.id).maybeSingle();S.enr=e}}
 async function login(){const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message)}
-async function logout(){await sb.auth.signOut();S.session=null;S.me=null;S.enr=null;S.adm={};go("home")}
+async function logout(){await sb.auth.signOut();resetAll();go("home")}
+function resetAll(){S.session=null;S.me=null;S.enr=null;S.adm={};if(typeof T!=="undefined"){T.ready=false;T.loading=false}if(typeof L!=="undefined"){L.ready=false;L.loading=false}}
 
 /* ---------- pages publiques ---------- */
 function home(){return`<section class="s1"><div class="in hero"><div>${pencil}<div class="t1">HEARTIST</div><div class="t2">ACADEMY</div><p>Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma, en République Démocratique du Congo. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p></div><div class="ctas"><button class="btn" onclick="go('login')">Commence ici</button><button class="btn red" onclick="go('courses')">Quoi apprendre?</button></div></div></section>
@@ -153,7 +154,7 @@ function soon(){return`<section class="s1"><div class="in"><div class="card" sty
 function dash(){if(!S.session)return loginPg();if(!S.me)return`<section class="s1"><div class="in"><p>Chargement…</p></div></section>`;
  if(!S.me.registered)return regForm();
  if(S.me.role!=="admin"&&S.me.status!=="valide"||(S.me.role==="apprenant"&&S.enr&&S.enr.status!=="valide"))return waiting();
- if(S.me.role==="admin")return adminShell();return soon()}
+ if(S.me.role==="admin")return adminShell();return S.me.role==="formateur"?teacherShell():learnerShell()}
 
 /* ---------- administration ---------- */
 const AT=[["home","Tableau de bord"],["ins","Inscriptions"],["ap","Apprenants"],["fo","Formateurs"],["cert","Certificats"],["mc","Masterclasses"],["cl","Classes"],["site","Site"]];
@@ -220,10 +221,176 @@ async function boot(){
  if(S.session&&(h===""||h==="login"||fromOAuth))S.pg="dash";
  render();
  if(S.me?.role==="admin")loadAdmin();
- sb.auth.onAuthStateChange(async(ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){await loadMe();if(S.me?.role==="admin"&&!S.adm.ready)loadAdmin();render()}});
+ sb.auth.onAuthStateChange(async(ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){const was=S.me?.id;await loadMe();if(S.me?.id!==was){T.ready=false;T.loading=false;L.ready=false;L.loading=false}if(S.me?.role==="admin"&&!S.adm.ready)loadAdmin();render()}});
 }
-boot();
 
+/* ================= ESPACE FORMATEUR ================= */
+const T={ready:false,loading:false,tab:"pres",sel:"",disc:"",hw:"",sup:"",pm:10,pmsg:"",reason:"",m1:"",m2:"",ac:15,cond:{},checks:[],f:{}};
+const stageOf=s=>{if(!s)return"none";if(s.status==="annulee")return"annulee";if(s.status==="terminee")return"done";if(s.status==="programmee")return"idle";
+ if(s.list3_opened_at)return"l3";if(s.pause_ends_at){return Date.now()<new Date(s.pause_ends_at).getTime()?"pause":"p2"}return"l1"};
+const SL={idle:"Cours pas encore lancé",l1:"Appel d’entrée ouvert",pause:"Pause en cours",p2:"Partie 2 en cours",l3:"Appel de sortie ouvert",done:"Séance terminée",annulee:"Séance annulée"};
+const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const hh=d=>new Date(d).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","h");
+const dayL=d=>new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const dname=id=>S.discs.find(d=>d.id===id)?.name||"?";
+const pname=id=>(T.P&&T.P[id]?.full_name)||(L.P&&L.P[id]?.full_name)||"Apprenant";
+const run=async(fn,ok,after)=>{try{const r=await fn();if(r&&r.error)throw r.error;if(ok)toast(ok);if(after)await after()}catch(e){toast(e.message||"Erreur")}};
+
+async function loadTeacher(){
+ const uid=S.me.id;
+ const {data:td}=await sb.from("teacher_disciplines").select("discipline_id").eq("profile_id",uid);
+ T.myD=(td||[]).map(x=>x.discipline_id);
+ if(!T.myD.length){T.ready=true;T.sessions=[];T.asg=[];T.subs=[];T.abs=[];T.sups=[];T.roster={};T.vals=[];T.notes=[];T.P={};render();return}
+ const classes=[...new Set(T.myD.map(d=>S.discs.find(x=>x.id===d)?.class_id))].filter(Boolean);
+ const [se,as,ab,vl,nt,...ro]=await Promise.all([sb.from("sessions").select("*").in("discipline_id",T.myD).order("starts_at"),sb.from("assignments").select("*").in("discipline_id",T.myD).order("created_at",{ascending:false}),sb.from("absences").select("*").order("created_at",{ascending:false}),sb.from("phase_validations").select("*").in("discipline_id",T.myD),sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(50),...classes.map(c=>sb.rpc("class_roster",{p_class:c}))]);
+ T.sessions=se.data||[];T.asg=as.data||[];T.vals=vl.data||[];T.notes=nt.data||[];
+ const sids=T.sessions.map(x=>x.id);T.abs=(ab.data||[]).filter(a=>sids.includes(a.session_id));
+ T.roster={};classes.forEach((c,i)=>T.roster[c]=ro[i].data||[]);T.P={};Object.values(T.roster).flat().forEach(r=>T.P[r.learner_id]=r);
+ const aids=T.asg.map(x=>x.id);
+ const [su,sp]=await Promise.all([aids.length?sb.from("submissions").select("*").in("assignment_id",aids):{data:[]},sids.length?sb.from("supports").select("*").in("session_id",sids).order("created_at"):{data:[]}]);
+ T.subs=su.data||[];T.sups=sp.data||[];
+ if(!T.sel||!T.sessions.some(x=>x.id===T.sel)){const live=T.sessions.find(x=>x.status==="en_cours")||T.sessions.find(x=>x.status==="programmee");T.sel=live?.id||""}
+ if(!T.disc||!T.myD.includes(T.disc))T.disc=T.myD[0];
+ T.ready=true;await loadChecks();render()}
+async function loadChecks(){if(!T.sel){T.checks=[];return}const {data}=await sb.from("attendance_checks").select("*").eq("session_id",T.sel);T.checks=data||[]}
+const rosterOf=disc=>{const c=S.discs.find(d=>d.id===disc)?.class_id;return(T.roster&&T.roster[c])||[]};
+const TT=[["pres","Présences"],["prog","Programmation"],["classe","Classe"],["sup","Supports"],["corr","Devoirs"],["nt","Notifications"]];
+function teacherShell(){
+ if(!T.ready){if(!T.loading){T.loading=true;loadTeacher()}return`<section class="s1"><div class="in"><p class="mut">Chargement…</p></div></section>`}
+ if(!T.myD.length)return`<section class="s1"><div class="in"><div class="card" style="max-width:520px;margin:auto"><h2>Espace <em>formateur</em></h2><p class="mut">Aucune discipline ne vous est encore attribuée. L’administration doit vous en attribuer une.</p></div></div></section>`;
+ const un=(T.notes||[]).filter(x=>!x.read).length;
+ const body={pres:tPres,prog:tProg,classe:tClasse,sup:tSup,corr:tCorr,nt:tNotes}[T.tab]();
+ return`<section class="s1"><div class="in"><div class="row sp"><h2>Espace formateur</h2><span class="mut sm">${esc(S.me.full_name)}</span></div><div class="tabs">${TT.map(([k,l])=>`<button class="chip ${k===T.tab?"on":""}" onclick="T.tab='${k}';if(T.tab==='classe')loadCond();render()">${l}${k==="nt"&&un?` (${un})`:""}</button>`).join("")}</div>${body}</div></section>`}
+const discOpts=sel=>T.myD.map(d=>`<option value="${d}" ${d===sel?"selected":""}>${esc(dname(d))}</option>`).join("");
+
+/* --- programmation --- */
+function tProg(){const up=T.sessions.filter(s=>s.status==="programmee"||s.status==="en_cours"),days={};up.forEach(s=>{(days[dayL(s.starts_at)]=days[dayL(s.starts_at)]||[]).push(s)});
+ return`<div class="card"><h3>Nouvelle séance</h3><div class="split"><div><label class="f">Discipline</label><select id="ns_d">${discOpts(T.disc)}</select><label class="f">Titre</label><input id="ns_t"><label class="f">Date et heure</label><input id="ns_h" type="datetime-local"></div><div><label class="f">Lien Google Meet, partie 1</label><input id="ns_1" placeholder="https://meet.google.com/…"><label class="f">Lien Google Meet, partie 2 (après la pause)</label><input id="ns_2" placeholder="https://meet.google.com/…"></div></div><p class="sm mut">Meet gratuit coupe à 60 minutes : pour une séance plus longue, créez deux réunions et collez les deux liens.</p><button class="btn sq fill" onclick="nsAdd()">Programmer</button></div>
+ ${Object.entries(days).map(([d,L])=>`<h3 style="margin-top:18px;text-transform:capitalize">${d}</h3>${L.map(s=>`<div class="card"><div class="row sp"><span><b>${hh(s.starts_at)}</b> · ${esc(s.title)}<br><span class="sm mut">${esc(dname(s.discipline_id))} · ${SL[stageOf(s)]}</span></span>${s.status==="programmee"?`<span class="row"><input type="datetime-local" id="pp_${s.id}" style="max-width:210px"><button class="btn sq" onclick="nsPost('${s.id}')">Reporter</button><button class="btn sq" onclick="nsCancel('${s.id}')">Annuler</button></span>`:`<span class="pill hot">En cours</span>`}</div></div>`).join("")}`).join("")||"<p class='mut'>Aucune séance programmée.</p>"}`}
+function nsAdd(){const t=$("#ns_t").value,h=$("#ns_h").value;if(!t.trim()||!h)return toast("Titre et date obligatoires.");T.disc=$("#ns_d").value;
+ run(()=>sb.rpc("create_session",{p_disc:T.disc,p_title:t,p_starts:new Date(h).toISOString(),p_meet1:$("#ns_1").value,p_meet2:$("#ns_2").value}),"Séance programmée.",loadTeacher)}
+function nsCancel(id){if(confirm("Annuler cette séance ? Les apprenants seront prévenus."))run(()=>sb.rpc("cancel_session",{p_session:id}),"Séance annulée.",loadTeacher)}
+function nsPost(id){const v=$("#pp_"+id).value;if(!v)return toast("Choisissez la nouvelle date.");run(()=>sb.rpc("postpone_session",{p_session:id,p_starts:new Date(v).toISOString()}),"Séance reportée.",loadTeacher)}
+
+/* --- présences --- */
+async function selSession(id){T.sel=id;const s=T.sessions.find(x=>x.id===id);T.m1=s?.meet_url_1||"";T.m2=s?.meet_url_2||"";T.ac=s?.auto_close_minutes||15;await loadChecks();render()}
+function tPres(){const cand=T.sessions.filter(s=>s.status!=="annulee").sort((a,b)=>new Date(b.starts_at)-new Date(a.starts_at));
+ if(!cand.length)return`<p class="mut">Programmez d’abord une séance dans l’onglet Programmation.</p>`;
+ const s=T.sessions.find(x=>x.id===T.sel)||cand[0];if(T.sel!==s.id){T.sel=s.id;T.m1=s.meet_url_1||"";T.m2=s.meet_url_2||"";T.ac=s.auto_close_minutes||15;loadChecks()}
+ const st=stageOf(s),ro=rosterOf(s.discipline_id),has=(l,id)=>T.checks.some(c=>c.session_id===s.id&&c.learner_id===id&&c.list_no===l);
+ const openAt={1:s.list1_opened_at,2:s.list2_opens_at,3:s.list3_opened_at},closed=l=>openAt[l]&&Date.now()>new Date(openAt[l]).getTime()+s.auto_close_minutes*60000,openL=l=>openAt[l]&&Date.now()>=new Date(openAt[l]).getTime()&&!closed(l);
+ const ctrl=st==="idle"?`<div class="split"><div><label class="f">Lien Meet, partie 1</label><input value="${esc(T.m1)}" oninput="T.m1=this.value"><label class="f">Lien Meet, partie 2</label><input value="${esc(T.m2)}" oninput="T.m2=this.value"></div><div><label class="f">Fermeture automatique de chaque appel (minutes)</label><input type="number" min="1" max="60" value="${T.ac}" oninput="T.ac=this.value"><div class="warnb">Meet gratuit coupe à 60 minutes. Au-delà, utilisez la partie 2 après la pause.</div></div></div><button class="btn fill" onclick="tStart('${s.id}')">Lancer le cours</button>`
+ :st==="l1"?`<p class="sm">L’appel d’entrée est ouvert. Quand vous voulez, lancez la pause :</p><div class="row"><input type="number" min="1" max="60" style="max-width:90px" value="${T.pm}" oninput="T.pm=this.value"><span class="sm">minutes</span><input placeholder="Message (facultatif)" value="${esc(T.pmsg)}" oninput="T.pmsg=this.value" style="max-width:260px"><button class="btn fill" onclick="tPause('${s.id}')">Lancer la pause</button></div>`
+ :st==="pause"?`<p>Reprise dans</p><div class="timer">${clock(new Date(s.pause_ends_at)-Date.now())}</div><p class="sm mut">L’appel 2 s’ouvre automatiquement à la fin du compte à rebours.</p>`
+ :st==="p2"?`<p class="sm">Partie 2 en cours. Ouvrez l’appel de sortie quand vous terminez.</p><button class="btn fill" onclick="tL3('${s.id}')">Ouvrir l’appel de sortie</button>`
+ :st==="l3"?`<p class="sm">L’appel de sortie est ouvert.</p><button class="btn fill" onclick="tEnd('${s.id}')">Terminer la séance</button>`:`<p class="mut">${SL[st]}.</p>`;
+ return`<div class="card"><div class="row sp"><select id="sesel" style="max-width:380px" onchange="selSession(this.value)">${cand.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${new Date(x.starts_at).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} ${hh(x.starts_at)} · ${esc(x.title)}</option>`).join("")}</select><span class="pill ${st==="l1"||st==="p2"||st==="l3"||st==="pause"?"hot":""}">${SL[st]}</span></div>
+ <div style="margin-top:12px">${ctrl}</div></div>
+ ${st!=="idle"?`<div class="card"><div class="row sp"><h3>Liste de présence</h3><input placeholder="Motif de coche manuelle (réseau, téléphone…)" value="${esc(T.reason)}" oninput="T.reason=this.value" style="max-width:340px"></div><div class="wrap"><table><tr><th>Apprenant</th><th>1 · Entrée</th><th>2 · Reprise</th><th>3 · Sortie</th></tr>${ro.map(r=>`<tr><td>${esc(r.full_name)}</td>${[1,2,3].map(l=>`<td>${has(l,r.learner_id)?'<span class="pill ok">✓</span>':`<button class="btn sq" style="padding:3px 10px" ${(openAt[l]?"":"disabled")} onclick="tManual('${s.id}','${r.learner_id}',${l})">${closed(l)?"Fermé":"·"}</button>`}</td>`).join("")}</tr>`).join("")||"<tr><td colspan=4 class='mut'>Aucun apprenant inscrit.</td></tr>"}</table></div><p class="sm mut">Chaque coche manuelle est enregistrée dans le journal avec son motif.</p></div>`:""}`}
+async function tStart(id){const m1=T.m1.trim();if(!m1)return toast("Collez au moins le lien Meet de la partie 1.");
+ run(async()=>{let r=await sb.rpc("update_session_links",{p_session:id,p_meet1:T.m1,p_meet2:T.m2,p_auto:parseInt(T.ac)||15});if(r.error)return r;return sb.rpc("start_session",{p_session:id})},"Cours lancé : les apprenants peuvent cocher leur présence.",loadTeacher)}
+function tPause(id){run(()=>sb.rpc("start_pause",{p_session:id,p_minutes:parseInt(T.pm),p_msg:T.pmsg}),"Pause lancée.",loadTeacher)}
+function tL3(id){run(()=>sb.rpc("open_list3",{p_session:id}),"Appel de sortie ouvert.",loadTeacher)}
+function tEnd(id){if(confirm("Terminer la séance ?"))run(()=>sb.rpc("end_session",{p_session:id}),"Séance terminée.",loadTeacher)}
+function tManual(sid,lid,l){if(!T.reason.trim())return toast("Indiquez d’abord le motif de la coche manuelle.");run(()=>sb.rpc("manual_check",{p_session:sid,p_learner:lid,p_list:l,p_reason:T.reason}),"Coche enregistrée.",async()=>{await loadChecks();render()})}
+
+/* --- classe --- */
+async function loadCond(){const ro=rosterOf(T.disc);T.cond[T.disc]=T.cond[T.disc]||{};await Promise.all(ro.map(async r=>{const {data}=await sb.rpc("phase_conditions",{p_learner:r.learner_id,p_discipline:T.disc});if(data&&data[0])T.cond[T.disc][r.learner_id]=data[0]}));render()}
+function tClasse(){const ro=rosterOf(T.disc),cd=T.cond[T.disc]||{},val=id=>T.vals.find(v=>v.learner_id===id&&v.discipline_id===T.disc),pend=T.abs.filter(a=>a.status==="en_attente");
+ return`<div class="row"><select id="cdisc" style="max-width:340px" onchange="T.disc=this.value;loadCond();render()">${discOpts(T.disc)}</select><button class="btn sq" onclick="loadCond()">Actualiser</button></div>
+ <div class="card wrap" style="margin-top:12px"><table><tr><th>Apprenant</th><th>Présence</th><th>Devoirs</th><th>Moyenne</th><th>Phase</th><th></th></tr>${ro.map(r=>{const c=cd[r.learner_id],v=val(r.learner_id);return`<tr><td>${esc(r.full_name)}</td><td>${c?nm(c.presence)+" %":"…"}</td><td>${c?c.submitted+"/"+c.total:"…"}</td><td>${c&&c.average!=null?nm(c.average)+"/10":"—"}</td><td>${v?(v.outcome==="validee"?'<span class="pill ok">Validée</span>':'<span class="pill hot">Non validée · pas de certificat</span>'):c&&c.ok?'<span class="pill">Prête</span>':'<span class="pill">Conditions manquantes</span>'}</td><td>${v?"":`<span class="row"><button class="btn sq fill" ${c&&c.ok?"":"disabled"} onclick="tVal('${r.learner_id}')">Valider la phase</button><button class="btn sq" onclick="tFail('${r.learner_id}')">Clôturer sans certificat</button></span>`}</td></tr>`}).join("")||"<tr><td colspan=6 class='mut'>Aucun apprenant.</td></tr>"}</table></div>
+ <p class="sm mut">Conditions : présence ≥ 65 %, tous les devoirs rendus, moyenne ≥ 5/10. Une phase non validée n’est ni redoublée ni rattrapée : l’apprenant ne reçoit pas de certificat pour cette classe.</p>
+ <h3 style="margin-top:18px">Absences déclarées</h3>${pend.map(a=>`<div class="card row sp"><span><b>${esc(pname(a.learner_id))}</b> · ${esc(T.sessions.find(s=>s.id===a.session_id)?.title||"")}<br><span class="sm mut">${esc(a.reason||"")} ${a.proof_link?`· <a href="${esc(a.proof_link)}" target="_blank" rel="noopener">justificatif</a>`:""}</span></span><span class="row"><button class="btn sq fill" onclick="tAbs('${a.id}',true)">Accepter</button><button class="btn sq" onclick="tAbs('${a.id}',false)">Refuser</button></span></div>`).join("")||"<p class='mut sm'>Aucune absence en attente.</p>"}`}
+function tVal(l){run(()=>sb.rpc("validate_phase",{p_learner:l,p_discipline:T.disc}),"Phase validée.",async()=>{await loadTeacher();await loadCond()})}
+function tFail(l){if(confirm("Clôturer sans certificat ? Cette décision est définitive : pas de redoublement ni de rattrapage."))run(()=>sb.rpc("fail_phase",{p_learner:l,p_discipline:T.disc}),"Phase clôturée sans certificat.",async()=>{await loadTeacher();await loadCond()})}
+function tAbs(id,ok){run(()=>sb.rpc("decide_absence",{p_id:id,p_ok:ok}),"Décision enregistrée.",loadTeacher)}
+
+/* --- supports --- */
+function tSup(){const ses=T.sessions.filter(s=>s.status!=="annulee").sort((a,b)=>new Date(b.starts_at)-new Date(a.starts_at));if(!ses.length)return"<p class='mut'>Aucune séance.</p>";
+ const sid=T.sup&&ses.some(s=>s.id===T.sup)?T.sup:ses[0].id;T.sup=sid;const L=T.sups.filter(x=>x.session_id===sid);
+ return`<select id="supsel" style="max-width:420px" onchange="T.sup=this.value;render()">${ses.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${new Date(s.starts_at).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} · ${esc(s.title)}</option>`).join("")}</select>
+ <div class="card" style="margin-top:12px"><h3>Ajouter un support</h3><label class="f">Titre</label><input id="su_t"><div class="split"><div><label class="f">Lien (Drive, WeTransfer…)</label><input id="su_l" placeholder="https://…"></div><div><label class="f">ou fichier (max 25 Mo)</label><input id="su_f" type="file"></div></div><button class="btn sq fill" style="margin-top:10px" onclick="supAdd('${sid}')">Ajouter</button><p class="sm mut">Un support n’est visible des apprenants que si vous le publiez.</p></div>
+ ${L.map(x=>`<div class="card row sp"><span><b>${esc(x.title)}</b><br><span class="sm mut">${x.file_path?"Fichier":esc(x.link||"")}</span></span><span class="row"><button class="btn sq ${x.visible?"fill":""}" onclick="supVis('${x.id}',${!x.visible})">${x.visible?"Visible ✓":"Masqué"}</button><button class="btn sq" onclick="supDel('${x.id}')">Supprimer</button></span></div>`).join("")||"<p class='mut sm'>Aucun support pour cette séance.</p>"}`}
+async function supAdd(sid){const t=$("#su_t").value.trim(),l=$("#su_l").value.trim(),f=$("#su_f").files[0];if(!t||(!l&&!f))return toast("Titre et lien ou fichier obligatoires.");
+ if(l&&!/^https?:\/\//i.test(l))return toast("Le lien doit commencer par https://");if(f&&f.size>26214400)return toast("Fichier trop lourd (25 Mo maximum).");
+ run(async()=>{let fp=null;if(f){fp=`${S.me.id}/${sid}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,"_")}`;const u=await sb.storage.from("supports").upload(fp,f);if(u.error)return u}
+  return sb.from("supports").insert({session_id:sid,title:t,link:l||null,file_path:fp,visible:false})},"Support ajouté (masqué : publiez-le quand vous voulez).",loadTeacher)}
+function supVis(id,v){run(()=>sb.from("supports").update({visible:v}).eq("id",id),v?"Support publié.":"Support masqué.",loadTeacher)}
+function supDel(id){if(confirm("Supprimer ce support ?"))run(()=>sb.from("supports").delete().eq("id",id),"Supprimé.",loadTeacher)}
+
+/* --- devoirs --- */
+function tCorr(){const A=T.asg.filter(a=>a.discipline_id===T.disc),ro=rosterOf(T.disc),aid=T.hw&&A.some(a=>a.id===T.hw)?T.hw:(A[0]?.id||""),a=A.find(x=>x.id===aid),subs=T.subs.filter(s=>s.assignment_id===aid);T.hw=aid;
+ return`<div class="row"><select id="hdisc" style="max-width:340px" onchange="T.disc=this.value;T.hw='';render()">${discOpts(T.disc)}</select></div>
+ <div class="card" style="margin-top:12px"><h3>Nouveau devoir</h3><div class="split"><div><label class="f">Titre</label><input id="hw_t"></div><div><label class="f">Date limite</label><input id="hw_d" type="datetime-local"></div></div><label class="row sm" style="margin-top:8px"><input type="checkbox" id="hw_f" style="width:auto">Projet de fin de phase (coefficient ${S.set.final_coef||3})</label><button class="btn sq fill" style="margin-top:10px" onclick="hwAdd()">Créer le devoir</button></div>
+ ${A.length?`<label class="f">Devoir à corriger</label><select id="hwsel" style="max-width:420px" onchange="T.hw=this.value;render()">${A.map(x=>`<option value="${x.id}" ${x.id===aid?"selected":""}>${esc(x.title)}${x.is_final?" (final)":""}</option>`).join("")}</select>
+ <div class="card" style="margin-top:12px"><p class="sm mut">Échéance : ${a.due_at?fd(a.due_at):"—"} · coefficient ${nm(a.coef)} · ${subs.length}/${ro.length} rendus. Pénalité de retard : −0,5 point par jour (maximum −3).</p>${ro.map(r=>{const s=subs.find(x=>x.learner_id===r.learner_id);return`<div class="chk" style="align-items:flex-start;flex-wrap:wrap"><span style="min-width:180px"><b>${esc(r.full_name)}</b><br>${s?`<a href="${esc(s.link)}" target="_blank" rel="noopener" class="sm">Ouvrir le rendu</a>${s.late_days?` <span class="pill hot">${s.late_days} j de retard</span>`:""}`:'<span class="sm mut">Pas encore rendu</span>'}</span>${s?`<span class="row"><input id="g_${s.id}" type="number" min="0" max="10" step="0.5" placeholder="/10" value="${s.grade??""}" style="max-width:80px"><input id="fb_${s.id}" placeholder="Retour pour l’apprenant" value="${esc(s.feedback||"")}" style="min-width:240px"><button class="btn sq fill" onclick="hwGrade('${s.id}')">Noter</button></span>`:""}</div>`}).join("")}</div>`:`<p class="mut">Aucun devoir pour cette discipline.</p>`}`}
+function hwAdd(){const t=$("#hw_t").value,d=$("#hw_d").value;if(!t.trim())return toast("Titre obligatoire.");run(()=>sb.rpc("create_assignment",{p_disc:T.disc,p_title:t,p_due:d?new Date(d).toISOString():null,p_final:$("#hw_f").checked}),"Devoir créé.",loadTeacher)}
+function hwGrade(id){const g=parseFloat($("#g_"+id).value.replace(",","."));if(isNaN(g))return toast("Saisissez une note entre 0 et 10.");run(()=>sb.rpc("grade_submission",{p_id:id,p_grade:g,p_feedback:$("#fb_"+id).value}),"Note enregistrée.",loadTeacher)}
+async function markRead(list){const ids=list.filter(x=>!x.read).map(x=>x.id);if(ids.length){await sb.from("notifications").update({read:true}).in("id",ids);list.forEach(x=>x.read=true)}}
+function tNotes(){const n=T.notes;setTimeout(()=>markRead(n),1500);return(n.map(x=>`<div class="nt ${x.read?"":"n"}"><div class="sm mut">${fd(x.created_at)}</div>${esc(x.message)}</div>`).join(""))||"<p class='mut'>Aucune notification.</p>"}
+
+/* ================= ESPACE APPRENANT ================= */
+const L={ready:false,loading:false,tab:"cours",hw:{},abs:null};
+async function loadLearner(){
+ const uid=S.me.id,cid=S.enr.class_id;L.cid=cid;L.ds=S.discs.filter(d=>d.class_id===cid).sort((a,b)=>a.position-b.position);const dids=L.ds.map(d=>d.id);
+ const [se,as,ab,vl,ce,nt]=await Promise.all([sb.from("sessions").select("*").in("discipline_id",dids).order("starts_at"),sb.from("assignments").select("*").in("discipline_id",dids).order("due_at"),sb.from("absences").select("*").eq("learner_id",uid),sb.from("phase_validations").select("*").eq("learner_id",uid),sb.from("certificates").select("*").eq("learner_id",uid).maybeSingle(),sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(50)]);
+ L.sessions=se.data||[];L.asg=as.data||[];L.abs=ab.data||[];L.vals=vl.data||[];L.cert=ce.data;L.notes=nt.data||[];
+ const sids=L.sessions.map(x=>x.id),aids=L.asg.map(x=>x.id);
+ const [ck,su,sp,cd]=await Promise.all([sids.length?sb.from("attendance_checks").select("*").eq("learner_id",uid).in("session_id",sids):{data:[]},aids.length?sb.from("submissions").select("*").eq("learner_id",uid).in("assignment_id",aids):{data:[]},sids.length?sb.from("supports").select("*").in("session_id",sids).order("created_at"):{data:[]},Promise.all(dids.map(d=>sb.rpc("phase_conditions",{p_learner:uid,p_discipline:d})))]);
+ L.checks=ck.data||[];L.subs=su.data||[];L.sups=sp.data||[];L.cond={};dids.forEach((d,i)=>{if(cd[i].data&&cd[i].data[0])L.cond[d]=cd[i].data[0]});
+ L.ready=true;render()}
+async function pollLearner(){if(!L.ready||!S.me||S.me.role!=="apprenant")return;const sids=L.sessions.map(x=>x.id);const [se,ck]=await Promise.all([sb.from("sessions").select("*").in("discipline_id",L.ds.map(d=>d.id)).order("starts_at"),sids.length?sb.from("attendance_checks").select("*").eq("learner_id",S.me.id).in("session_id",sids):{data:[]}]);if(se.data)L.sessions=se.data;if(ck.data)L.checks=ck.data}
+const LT=[["cours","Cours"],["hw","Devoirs"],["suivi","Suivi"],["path","Parcours"],["prof","Profil"],["nt","Notifications"]];
+function learnerShell(){
+ if(!L.ready){if(!L.loading){L.loading=true;loadLearner()}return`<section class="s1"><div class="in"><p class="mut">Chargement…</p></div></section>`}
+ const un=L.notes.filter(x=>!x.read).length,body={cours:lCours,hw:lHw,suivi:lSuivi,path:lPath,prof:lProf,nt:lNotes}[L.tab]();
+ return`<section class="s1"><div class="in"><div class="row sp"><h2>Espace apprenant</h2><span class="mut sm">${esc(S.me.full_name)} · ${esc(cn(L.cid))}</span></div><div class="tabs">${LT.map(([k,l])=>`<button class="chip ${k===L.tab?"on":""}" onclick="L.tab='${k}';render()">${l}${k==="nt"&&un?` (${un})`:""}</button>`).join("")}</div>${body}</div></section>`+(L.cv?certModal():"")}
+const myChecks=sid=>L.checks.filter(c=>c.session_id===sid).map(c=>c.list_no);
+function lCours(){const live=L.sessions.filter(s=>s.status==="en_cours"),up=L.sessions.filter(s=>s.status==="programmee"&&new Date(s.starts_at)>Date.now()-6*3600e3);
+ const card=s=>{const st=stageOf(s),ck=myChecks(s.id),oa={1:s.list1_opened_at,2:s.list2_opens_at,3:s.list3_opened_at},win=l=>oa[l]&&Date.now()>=new Date(oa[l]).getTime()&&Date.now()<=new Date(oa[l]).getTime()+s.auto_close_minutes*60000,closedL=l=>oa[l]&&Date.now()>new Date(oa[l]).getTime()+s.auto_close_minutes*60000;
+  const btn=(l,t)=>ck.includes(l)?`<span class="pill ok">${t} ✓</span>`:win(l)?`<button class="btn fill" onclick="doCheck('${s.id}',${l})">${t}</button>`:closedL(l)?`<span class="pill">${t} · fermé</span>`:`<button class="btn" disabled>${t}</button>`;
+  const m=(u,t)=>u?`<a class="btn fill" style="text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:"";
+  const sup=L.sups.filter(x=>x.session_id===s.id&&x.visible);
+  return`<div class="card"><div class="row sp"><span><b>${esc(s.title)}</b><br><span class="sm mut">${esc(dname(s.discipline_id))} · ${dayL(s.starts_at)} ${hh(s.starts_at)}</span></span><span class="pill hot">${SL[st]}</span></div>
+  <div class="row" style="margin-top:12px">${m(s.meet_url_1,"Rejoindre Meet · partie 1")}${st!=="l1"&&s.meet_url_2?m(s.meet_url_2,"Rejoindre Meet · partie 2"):""}</div>
+  ${st==="pause"?`<p>Reprise dans <b class="timer" style="font-size:24px">${clock(new Date(s.pause_ends_at)-Date.now())}</b>${s.pause_message?` · ${esc(s.pause_message)}`:""}</p>`:""}
+  <div class="row" style="margin-top:12px">${btn(1,"Appel d’entrée")}${btn(2,"Appel de reprise")}${btn(3,"Appel de sortie")}</div><p class="sm mut">Cochez chaque appel quand il s’ouvre ; l’appel de reprise s’ouvre à la fin de la pause. Un appel se ferme automatiquement après ${s.auto_close_minutes} minutes.</p>
+  ${sup.length?`<h3 style="margin-top:12px">Supports</h3>${sup.map(x=>`<div class="chk"><span>${esc(x.title)}</span>${x.link?`<a class="btn sq" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Ouvrir</a>`:`<button class="btn sq" onclick="dlSupport('${x.file_path}')">Télécharger</button>`}</div>`).join("")}`:""}</div>`};
+ const mine=L.abs;
+ return`${live.length?`<h3>Cours en direct</h3>${live.map(card).join("")}`:`<div class="card"><p class="mut">Aucun cours n’est lancé en ce moment. La présence ne peut être cochée que lorsque le formateur a lancé le cours.</p></div>`}
+ <h3 style="margin-top:20px">Prochaines séances</h3>${up.map(s=>`<div class="card row sp"><span><b>${esc(s.title)}</b><br><span class="sm mut">${esc(dname(s.discipline_id))} · ${dayL(s.starts_at)} ${hh(s.starts_at)}</span></span>${mine.some(a=>a.session_id===s.id)?`<span class="pill">Absence ${mine.find(a=>a.session_id===s.id).status==="validee"?"acceptée":mine.find(a=>a.session_id===s.id).status==="refusee"?"refusée":"déclarée"}</span>`:`<button class="btn sq" onclick="L.abs_s='${s.id}';L.tab='suivi';render()">Je serai absent</button>`}</div>`).join("")||"<p class='mut sm'>Aucune séance programmée.</p>"}`}
+async function doCheck(sid,l){try{const {error}=await sb.rpc("check_in",{p_session:sid,p_list:l});if(error)throw error;toast("Présence enregistrée ✓");await pollLearner();render()}catch(e){toast(e.message)}}
+async function dlSupport(p){const u=await signed("supports",p);if(u)window.open(u,"_blank","noopener");else toast("Fichier indisponible.")}
+function lHw(){return L.ds.map(d=>{const A=L.asg.filter(a=>a.discipline_id===d.id);if(!A.length)return"";return`<h3 style="margin-top:16px">${esc(d.name)}</h3>${A.map(a=>{const s=L.subs.find(x=>x.assignment_id===a.id),late=a.due_at&&Date.now()>new Date(a.due_at).getTime();
+  const pen=s&&s.late_days?Math.min(3,s.late_days*.5):0;
+  return`<div class="card"><div class="row sp"><span><b>${esc(a.title)}</b>${a.is_final?' <span class="pill hot">Projet final · coef '+nm(a.coef)+"</span>":""}<br><span class="sm mut">Échéance ${a.due_at?fd(a.due_at):"—"}${late&&!s?" · en retard (−0,5 point par jour)":""}</span></span><span class="pill ${s?(s.grade!=null?"ok":""):"hot"}">${s?(s.grade!=null?"Noté":"Rendu"):"À rendre"}</span></div>
+  ${s?`<p class="sm">Votre lien : <a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link.slice(0,60))}</a>${s.late_days?` · ${s.late_days} j de retard (−${nm(pen)} pt)`:""}</p>`:""}
+  ${s&&s.grade!=null?`<p><b>${nm(s.grade)}/10</b>${pen?` → ${nm(Math.max(0,s.grade-pen))}/10 après pénalité`:""}</p>${s.feedback?`<div class="nt ${s.feedback_read?"":"n"}">${esc(s.feedback)}</div>${s.feedback_read?"":`<button class="btn sq" onclick="hwRead('${s.id}')">Marquer comme lu</button>`}`:""}`:""}
+  ${!s||s.grade==null?`<div class="row" style="margin-top:8px"><input id="lk_${a.id}" placeholder="Lien de votre travail (Drive, WeTransfer…)" value="${esc(s?.link||"")}" style="max-width:420px"><button class="btn sq fill" onclick="hwSend('${a.id}')">${s?"Mettre à jour":"Rendre"}</button></div>`:""}</div>`}).join("")}`}).join("")||"<p class='mut'>Aucun devoir pour le moment.</p>"}
+async function hwSend(aid){const v=$("#lk_"+aid).value.trim();if(!/^https?:\/\//i.test(v))return toast("Collez un lien complet commençant par https://");const ex=L.subs.find(x=>x.assignment_id===aid);
+ run(()=>ex?sb.from("submissions").update({link:v}).eq("id",ex.id):sb.from("submissions").insert({assignment_id:aid,learner_id:S.me.id,link:v}),"Devoir rendu.",loadLearner)}
+function hwRead(id){run(()=>sb.from("submissions").update({feedback_read:true}).eq("id",id),"",loadLearner)}
+function lSuivi(){const sel=L.abs_s;
+ return`${L.ds.map(d=>{const c=L.cond[d.id];return`<div class="card"><b>${esc(d.name)}</b>${c?`<div class="row" style="margin-top:6px"><span>Présence <b>${nm(c.presence)} %</b> <span class="sm mut">(minimum 65 %)</span></span><span>Devoirs <b>${c.submitted}/${c.total}</b></span><span>Moyenne <b>${c.average!=null?nm(c.average)+"/10":"—"}</b> <span class="sm mut">(minimum 5)</span></span></div><div class="bar"><i style="width:${Math.min(100,c.presence)}%"></i></div>`:`<p class="sm mut">Pas encore de données.</p>`}</div>`}).join("")}
+ <h3 style="margin-top:18px">Historique des séances</h3>${L.sessions.filter(s=>s.status==="terminee").reverse().map(s=>{const ab=L.abs.find(a=>a.session_id===s.id&&a.status==="validee"),n=myChecks(s.id),ck=ab?"Absence justifiée":n.length===3?"Présent":n.length===0?"Absent":(!n.includes(1)&&n.includes(2)&&n.includes(3))?"Retard":(n.includes(1)&&n.includes(2)&&!n.includes(3))?"Parti tôt":"Partiel";return`<div class="chk"><span>${esc(s.title)}<br><span class="sm mut">${dayL(s.starts_at)}</span></span><span class="pill ${ck==="Présent"||ck==="Absence justifiée"?"ok":""}">${ck}</span></div>`}).join("")||"<p class='mut sm'>Aucune séance terminée.</p>"}
+ <h3 style="margin-top:18px">Déclarer une absence</h3><div class="card"><label class="f">Séance</label><select id="ab_s"><option value="">Choisir…</option>${L.sessions.filter(s=>s.status==="programmee"&&!L.abs.some(a=>a.session_id===s.id)).map(s=>`<option value="${s.id}" ${s.id===sel?"selected":""}>${dayL(s.starts_at)} · ${esc(s.title)}</option>`).join("")}</select><label class="f">Motif</label><input id="ab_r"><label class="f">Lien d’un justificatif (facultatif)</label><input id="ab_l" placeholder="https://…"><button class="btn sq fill" style="margin-top:10px" onclick="absSend()">Envoyer</button><p class="sm mut">Une absence acceptée par le formateur compte comme une présence.</p></div>
+ ${L.abs.map(a=>`<div class="chk"><span>${esc(L.sessions.find(s=>s.id===a.session_id)?.title||"")}</span><span class="pill ${a.status==="validee"?"ok":""}">${a.status==="validee"?"Acceptée":a.status==="refusee"?"Refusée":"En attente"}</span></div>`).join("")}`}
+function absSend(){const s=$("#ab_s").value,r=$("#ab_r").value.trim(),l=$("#ab_l").value.trim();if(!s||!r)return toast("Choisissez la séance et indiquez le motif.");if(l&&!/^https?:\/\//i.test(l))return toast("Le lien doit commencer par https://");L.abs_s="";
+ run(()=>sb.from("absences").insert({session_id:s,learner_id:S.me.id,reason:r,proof_link:l||null}),"Absence déclarée.",loadLearner)}
+function lPath(){const c=L.cert;
+ return`${L.ds.map((d,i)=>{const v=L.vals.find(x=>x.discipline_id===d.id),prev=i===0||L.vals.some(x=>x.discipline_id===L.ds[i-1].id&&x.outcome==="validee");const st=v?(v.outcome==="validee"?["Validée","ok"]:["Non validée · pas de certificat","hot"]):prev?["En cours","hot"]:["À venir",""];return`<div class="card row sp"><span><span class="sm mut">Phase ${i+1}</span><br><b>${esc(d.name)}</b></span><span class="pill ${st[1]}">${st[0]}</span></div>`}).join("")}
+ <div class="card"><h3>Certificat</h3>${c&&c.status==="delivre"?`<p>Votre certificat <b>${esc(c.number)}</b> est disponible.</p><button class="btn fill" onclick="L.cv=true;render()">Voir et imprimer</button>`:c?`<p class="mut">Toutes les phases sont validées. Le certificat est en cours de délivrance par l’administration.</p>`:L.vals.some(v=>v.outcome==="non_validee")?`<p class="mut">Aucun certificat ne sera délivré pour cette classe.</p>`:`<p class="mut">Il est délivré quand toutes les phases de la classe sont validées.</p>`}</div>`}
+function certModal(){const c=L.cert;return`<div class="modal" onclick="L.cv=false;render()"><div class="card" onclick="event.stopPropagation()" style="max-width:560px;background:#fff;color:#111;text-align:center;border:6px double #e00000"><div class="sm" style="letter-spacing:.2em">HEARTIST ACADEMY</div><h2 style="color:#111;margin:14px 0">CERTIFICAT</h2><p>décerné à</p><h2 style="color:#e00000">${esc(S.me.full_name)}</h2><p>pour avoir validé toutes les phases de la classe<br><b>${esc(lab(cn(L.cid)))}</b><br>${L.ds.map(d=>esc(d.name)).join(" · ")}</p><p class="sm">Délivré le ${new Date(c.delivered_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}${c.average!=null?" · Moyenne "+nm(c.average)+"/10":""}<br>N° de vérification : <b>${esc(c.number)}</b></p><div class="row" style="justify-content:center"><button class="btn fill" onclick="window.print()">Imprimer / enregistrer en PDF</button><button class="btn" onclick="L.cv=false;render()">Fermer</button></div></div></div>`}
+function lProf(){const m=S.me;return`<div class="card" style="max-width:520px"><label class="f">Nom complet</label><input id="pf_n" value="${esc(m.full_name)}"><label class="f">WhatsApp</label><input id="pf_w" value="${esc(m.whatsapp)}"><label class="row sm" style="margin-top:12px"><input type="checkbox" id="pf_r" style="width:auto" ${m.remind_before_class?"checked":""}>Me rappeler les séances avant le début</label><button class="btn sq fill" style="margin-top:12px" onclick="pfSave()">Enregistrer</button></div>`}
+function pfSave(){run(()=>sb.from("profiles").update({full_name:$("#pf_n").value.trim(),whatsapp:$("#pf_w").value.trim(),remind_before_class:$("#pf_r").checked}).eq("id",S.me.id),"Profil enregistré.",async()=>{await loadMe();render()})}
+function lNotes(){const n=L.notes;setTimeout(()=>markRead(n),1500);return(n.map(x=>`<div class="nt ${x.read?"":"n"}"><div class="sm mut">${fd(x.created_at)}</div>${esc(x.message)}</div>`).join(""))||"<p class='mut'>Aucune notification.</p>"}
+
+/* ---- rafraîchissement en direct ---- */
+setInterval(async()=>{if(S.pg!=="dash"||!S.me||document.hidden)return;const ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+ if(S.me.role==="formateur"&&T.ready&&T.tab==="pres"){if(!typing){await loadChecks();const r=await sb.from("sessions").select("*").in("discipline_id",T.myD).order("starts_at");if(r.data)T.sessions=r.data;render()}}
+ else if(S.me.role==="apprenant"&&L.ready&&L.tab==="cours"){if(!typing){const t=Date.now();if(!window.__lp||t-window.__lp>5000){window.__lp=t;await pollLearner()}render()}}},1000);
+
+boot();
 </script>
 </body>
 </html>
