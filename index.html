@@ -1,40 +1,229 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Heartist Academy · Connexion</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Heartist Academy</title>
+<meta name="description" content="Heartist Academy, académie des industries créatives à Goma, RDC.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200;400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0a0a;--card:#161616;--line:#2a2a2a;--tx:#f2f2f2;--mut:#9a9a9a;--red:#e5262b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font-family:Archivo,system-ui,sans-serif;padding:16px}
-.c{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px 24px;text-align:center}
-h1{font-weight:900;letter-spacing:.04em;margin:0 0 4px;font-size:26px}h1 b{color:var(--red)}
-p{color:var(--mut);font-size:14px;line-height:1.5}
-button{width:100%;padding:13px;border-radius:8px;border:0;font:700 15px Archivo,sans-serif;cursor:pointer;margin-top:12px}
-.g{background:#fff;color:#111}.r{background:var(--red);color:#fff}.o{background:transparent;color:var(--mut);border:1px solid var(--line)}
-.row{text-align:left;font-size:14px;border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:12px}.row span:first-child{color:var(--mut)}
-.err{color:#ff8a8a;font-size:13px;margin-top:12px}
-</style></head><body>
-<div class="c" id="app"><h1>HEARTIST <b>ACADEMY</b></h1><p>Chargement…</p></div>
+
+:root{--b0:#000;--b1:#2a2a2a;--b2:#3d3d3d;--ink:#fff;--mut:#b5b5b5;--red:#ff1414;--ghost:#5a5a5a;--band:#fff;--bandink:#333;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--b0:#fff;--b1:#eee;--b2:#dcdcdc;--ink:#111;--mut:#555;--red:#e00000;--ghost:#aaa;--band:#111;--bandink:#eee;color-scheme:light}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--b0);color:var(--ink);font:400 15px/1.55 Archivo,system-ui,sans-serif}
+header{background:var(--b0);display:flex;justify-content:flex-end;align-items:center;padding:12px 20px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--b2)}
+#nav{display:flex;gap:22px;overflow-x:auto;font-size:13px;font-weight:700}
+#nav a{color:var(--mut);text-decoration:none;white-space:nowrap}#nav a.on{color:var(--ink)}#nav a.r{color:var(--red)}
+.burger{display:none;background:none;border:1px solid var(--b2);color:var(--ink);padding:6px 12px;border-radius:8px;font:inherit}
+@media(max-width:700px){header{justify-content:space-between;flex-wrap:wrap}.burger{display:block}#nav{display:none;flex-direction:column;width:100%;gap:14px;padding-top:12px}#nav.open{display:flex}}
+.s0{background:var(--b0)}.s1{background:var(--b1)}.band{background:var(--band);color:var(--bandink)}
+.in{max-width:1000px;margin:0 auto;padding:32px 20px}
+h1,h2{margin:0 0 12px;font-weight:900;letter-spacing:.01em}h2{font-size:26px}h2 em{color:var(--red);font-style:normal}h3{margin:0 0 6px;font-size:17px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.hero{display:grid;gap:20px;grid-template-columns:1fr auto;align-items:center;padding-top:50px;padding-bottom:50px}@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.t1{font-size:clamp(44px,10vw,96px);font-weight:200;line-height:.95;letter-spacing:.02em}.t2{font-size:clamp(44px,11vw,104px);font-weight:900;line-height:.95;color:var(--ghost)}
+.hero p{max-width:50ch;font-size:13px;color:var(--mut)}.ctas{display:grid;gap:14px;min-width:220px}
+.btn{border:1px solid transparent;background:var(--b2);color:var(--ink);padding:11px 22px;border-radius:999px;font:inherit;cursor:pointer}
+.btn.red{background:none;border-color:var(--red)}.btn.fill{background:var(--red);color:#fff;font-weight:700}.btn:disabled{opacity:.35;cursor:not-allowed}.btn.sq{border-radius:8px;padding:8px 14px}
+.cls{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.cc{border:1px solid var(--red);border-radius:22px;aspect-ratio:3/4;padding:14px;display:flex;align-items:flex-end;font-weight:900;font-size:12px;cursor:pointer;background:none;color:var(--ink);text-align:left}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 36px;padding:20px;text-align:center}.stats b{display:block;font-size:20px}.stats span{font-weight:200}
+.proj{display:grid;grid-template-columns:1.4fr 1fr;gap:5px;margin-bottom:5px}.proj i{background:var(--b2);min-height:90px}.proj p{margin:0;background:var(--red);color:#fff;padding:18px}
+.why{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));text-align:center}.why div{border:1px solid var(--ink);border-radius:14px;padding:16px;color:var(--red);font-size:20px;font-weight:200}.why small{display:block;color:var(--mut);font-size:12px;margin-top:6px}
+.logos{display:flex;flex-wrap:wrap;gap:12px 34px;justify-content:center;font-weight:900;color:var(--mut)}
+footer{background:var(--b1);padding:20px;color:var(--mut);font-size:12px;text-align:center}footer a{color:var(--mut)}
+.card{background:var(--b1);border:1px solid var(--b2);border-radius:14px;padding:16px;margin-bottom:12px}.s1 .card{background:var(--b0)}
+details.card summary{cursor:pointer}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--mut);color:var(--mut)}.pill.ok{border-color:#2fd37c;color:#2fd37c}.pill.hot{border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.chip{border:1px solid var(--b2);background:none;color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--b0);border:1px solid var(--b2);border-radius:8px;padding:9px;width:100%}.s1 input,.s1 select,.s1 textarea{background:var(--b1)}
+label.f{display:block;margin:10px 0 4px;font-size:12px;color:var(--mut)}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--b2)}.chk:first-child{border-top:0}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--b2);white-space:nowrap}th{color:var(--mut);border-top:0}th.tod{color:var(--red)}
+.tabs{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto}.tabs .chip{white-space:nowrap}
+.timer{font-size:40px;font-weight:900;color:var(--red);line-height:1.1}
+.split{display:grid;gap:14px;grid-template-columns:1fr 1fr}@media(max-width:640px){.split{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;overflow:auto}.modal .card{max-width:380px;width:100%;background:var(--b1)}
+.nt{border-left:3px solid var(--b2);padding:6px 12px;margin-bottom:8px}.nt.n{border-color:var(--red)}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:0}
+.pr{width:96px;border-radius:8px;cursor:zoom-in;border:1px solid var(--b2);margin-top:4px}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--b2);display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.bar{height:8px;background:var(--b2);border-radius:9px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--red)}
+.warnb{border:1px solid var(--red);border-radius:10px;padding:10px 12px;color:var(--red);margin:10px 0;font-size:13px}
+.wa{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#25d366;color:#000;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none;z-index:6}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--b0);padding:10px 16px;border-radius:10px;z-index:20;font-size:14px;max-width:90vw}
+a{color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media print{header,footer,.wa,.tabs,.btn,.chip,.toast,.burger{display:none!important}body,.s1,.card{background:#fff!important;color:#000!important}}
+
+</style>
+</head>
+<body>
+<header><button id="burger" class="burger" aria-label="Menu" aria-expanded="false" onclick="S.menu=!S.menu;render()">☰ Menu</button><nav id="nav" aria-label="Navigation principale"></nav></header>
+<div id="app"></div>
+<footer id="foot"></footer>
+<a id="wa" class="wa" target="_blank" rel="noopener" style="display:none">Une question ? WhatsApp</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const sb = supabase.createClient("https://kxonxfsswmeafhpuoylg.supabase.co","sb_publishable_3_lloYzVieLyeRlEU3KGpQ_VZDkWYFx");
-const app=document.getElementById("app");
+const SB_URL="https://kxonxfsswmeafhpuoylg.supabase.co",SB_KEY="sb_publishable_3_lloYzVieLyeRlEU3KGpQ_VZDkWYFx";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const head='<h1>HEARTIST <b>ACADEMY</b></h1>';
-async function login(){
-  const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
-  if(error) document.getElementById("e").textContent=error.message;
+const nm=n=>String(n).replace(".",",");
+const lab=n=>n==="Innovation"?"SCHOOL OF INNOVATION":"CLASS OF "+String(n).toUpperCase();
+const pencil='<svg viewBox="0 0 40 70" width="46" aria-hidden="true"><g transform="rotate(18 20 35)"><rect x="9" y="12" width="22" height="40" fill="#ff1414"/><path d="M9 12l11-11 11 11z" fill="#fff"/><path d="M9 52l11 16 11-16z" fill="#fff"/><circle cx="15" cy="30" r="3" fill="#fff"/><circle cx="25" cy="30" r="3" fill="#fff"/></g></svg>';
+const FEES=c=>c.fee_usd?c.fee_usd+" $":"—";
+const DESC={"Graphic Design & Illustration":["Voir avant de faire : typographie, couleur, composition, identité visuelle.",["Outils Adobe, Figma et Procreate","Branding et design éditorial","Projet : identité de marque complète"]],"Photography":["Un regard avant une technique : exposition, lumière et genres photographiques.",["Maîtrise de l’appareil","Lumière naturelle et studio","Série photographique finale"]],"Videography":["Caméra, lumière, son et récit dans un seul flux de travail.",["Langage cinématographique","Prise de son et production terrain","Montage, étalonnage et film final"]],"Motion Design & VFX":["La discipline au croisement du design, de la vidéo, du son et de la 3D.",["Principes d’animation","After Effects et typographie animée","Film de motion final"]],"3D Design & VR":["Construire des mondes, de l’objet isolé à l’environnement immersif.",["Blender : modélisation et matériaux","Éclairage et rendu","Animation et expérience VR"]],"Sound Design":["Réapprendre à écouter pour habiller les médias en son.",["Écoute analytique et acoustique","Création sonore, foley, mixage","Identité sonore et son pour vidéo"]],"Music Creation":["Composer et produire pour tous les formats, de l’image aux projets indépendants.",["Théorie musicale appliquée","Production et arrangement","EP ou bande originale finalisée"]],"Acting & Scenography":["Le corps, la voix et l’espace scénique.",["Présence et expression","Jeu d’acteur, jeu caméra","Mise en scène et spectacle final"]],"Set Design":["Concevoir des espaces pour le cinéma, la photo, le théâtre et l’événementiel.",["Plans et matériaux","Direction artistique d’un plateau","Décor complet pour une production"]],"Art Direction & Production":["La discipline qui orchestre toutes les autres : concept, pitch et campagne 360°.",["Culture visuelle et moodboard","Concept et pitch créatif","Campagne complète"]]};
+const FAQ=[["Combien coûtent les frais d’inscription ?","Les frais dépendent de la classe choisie. Le montant s’affiche pendant l’inscription."],["Combien de temps dure une formation ?","Il n’y a pas de durée fixe : une phase se termine quand ses conditions sont remplies, et le certificat est délivré quand toutes les phases de la classe sont validées."],["Comment se déroulent les cours ?","En direct sur Google Meet, avec trois appels de présence par séance. Les séances ne sont pas enregistrées."],["De quel matériel ai-je besoin ?","Un téléphone ou un ordinateur avec une bonne connexion. Le formateur précise les logiciels éventuels de sa discipline."],["Que se passe-t-il si je rate une séance ?","Elle est perdue, mais vous pouvez déclarer une absence à l’avance, et les supports publiés par le formateur restent accessibles."]];
+
+const S={pg:"home",tab:"",menu:false,open:{},toast:"",session:null,me:null,enr:null,
+ classes:[],discs:[],teachers:[],mcs:[],proj:[],set:{},loaded:false,vr:"",su:"ap",reg:{n:"",w:"",cls:"",cl:[],ph:null,pf:null,acc:false},busy:false,zoom:"",adm:{}};
+
+/* ---------- utilitaires ---------- */
+function toast(m){S.toast=m;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast="";render()},4000)}
+function go(p,x){S.pg=p;S.menu=false;if(x!==undefined)S.reg.cls=x;history.replaceState(null,"","#"+p);render();scrollTo(0,0)}
+function tab(t){S.tab=t;render()}
+function compress(f,max=900,q=.72){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("Image illisible"));im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error("Compression impossible")),"image/jpeg",q)};im.src=r.result};r.readAsDataURL(f)})}
+async function pickImg(inp,key){const f=inp.files[0];if(!f)return;try{const b=await compress(f);S.reg[key]={blob:b,url:URL.createObjectURL(b)};render()}catch(e){toast(e.message)}}
+const pub=p=>p?sb.storage.from("teacher-photos").getPublicUrl(p.replace(/^teacher-photos\//,"")).data.publicUrl:"";
+const signed=async(bucket,path)=>{const {data}=await sb.storage.from(bucket).createSignedUrl(path,3600);return data?.signedUrl||""};
+const ini=n=>String(n||"?").split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
+const av=(p,n)=>p?`<img class="av" src="${esc(p)}" alt="">`:`<span class="av">${esc(ini(n))}</span>`;
+const fd=d=>new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+" à "+new Date(d).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","h");
+
+/* ---------- données ---------- */
+async function loadPublic(){
+ const [c,d,t,m,p,s]=await Promise.all([sb.from("classes").select("*").order("position"),sb.from("disciplines").select("*").order("position"),sb.from("public_teachers").select("*"),sb.from("masterclasses").select("id,title,speaker,starts_at").order("starts_at"),sb.from("site_projects").select("*").order("position"),sb.from("app_settings").select("*")]);
+ S.classes=c.data||[];S.discs=d.data||[];S.teachers=t.data||[];S.mcs=m.data||[];S.proj=p.data||[];S.set=Object.fromEntries((s.data||[]).map(x=>[x.key,x.value]));S.loaded=true}
+async function loadMe(){
+ const {data:{session}}=await sb.auth.getSession();S.session=session;S.me=null;S.enr=null;
+ if(!session)return;
+ const {data:p}=await sb.from("profiles").select("*").eq("id",session.user.id).single();S.me=p;
+ if(p&&p.role==="apprenant"&&p.registered){const {data:e}=await sb.from("enrollments").select("*").eq("learner_id",p.id).maybeSingle();S.enr=e}}
+async function login(){const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message)}
+async function logout(){await sb.auth.signOut();S.session=null;S.me=null;S.enr=null;S.adm={};go("home")}
+
+/* ---------- pages publiques ---------- */
+function home(){return`<section class="s1"><div class="in hero"><div>${pencil}<div class="t1">HEARTIST</div><div class="t2">ACADEMY</div><p>Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma, en République Démocratique du Congo. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p></div><div class="ctas"><button class="btn" onclick="go('login')">Commence ici</button><button class="btn red" onclick="go('courses')">Quoi apprendre?</button></div></div></section>
+<section class="s0"><div class="in"><h2><em>5</em> CLASSES</h2><p class="sm mut" style="max-width:60ch">L’académie est organisée en 5 classes spécialisées, chacune regroupant les disciplines les plus proches par leur nature, leurs outils et leurs débouchés professionnels.</p><div class="cls">${S.classes.map(c=>`<button class="cc" onclick="S.open['c:${c.id}']=true;go('courses')">${esc(lab(c.name))}</button>`).join("")}</div></div></section>
+<section class="s1"><div class="in"><h2><em>TOP</em> PROJECTS</h2>${S.proj.length?S.proj.map(p=>`<div class="proj"><i></i><p><b>${esc(p.title)}</b> · ${esc(p.description||"")}</p></div>`).join(""):`<p class="mut sm">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
+<section class="s0"><div class="in"><h2 style="color:var(--ghost);font-size:34px">POURQUOI</h2><p class="sm mut" style="max-width:70ch">Nous concevons et proposons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p><div class="why">${[["ACADEMY","Formation et développement des talents créatifs"],["STUDIOS","Production de projets professionnels réels"],["LABS","Recherche, expérimentation et innovation"],["EVENTS","Conférences, expositions et rencontres"]].map(([a,b])=>`<div>${a}<small>${b}</small></div>`).join("")}</div></div></section>`}
+function courses(){return`<section class="s1"><div class="in"><h2>Quoi <em>apprendre?</em></h2><p class="mut sm">Ouvrez une classe pour voir ses disciplines et ses formateurs. Chaque discipline est une phase, et le certificat est délivré quand toutes les phases de la classe sont validées.</p>${S.classes.map(c=>{const o=S.open["c:"+c.id],ds=S.discs.filter(d=>d.class_id===c.id);return`<div class="card"><button class="acc" aria-expanded="${!!o}" onclick="S.open['c:${c.id}']=!S.open['c:${c.id}'];render()"><span><b>${esc(lab(c.name))}</b><br><span class="sm mut">${ds.length} discipline${ds.length>1?"s":""} · ${FEES(c)}</span></span><span class="row"><span class="pill ${c.status==="ouverte"?"ok":""}">${c.status==="ouverte"?"Inscriptions ouvertes":c.status==="fermee"?"Complet":"Bientôt"}</span><b>${o?"−":"+"}</b></span></button>${o?`<div style="margin-top:14px">${ds.map((d,i)=>{const info=DESC[d.name]||[d.description||"",[]],fs=S.teachers.filter(t=>t.discipline_id===d.id);return`<div class="chk" style="align-items:flex-start"><span><span class="mut sm">Phase ${i+1}</span><br><b>${esc(d.name)}</b><br><span class="sm mut">${esc(info[0])}</span><ul class="sm">${info[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="sm mut" style="margin-top:8px">Formateur${fs.length>1?"s":""}</div>${fs.length?fs.map(f=>`<div class="row" style="flex-wrap:nowrap;margin-top:6px">${av(pub(f.photo_path),f.full_name)}<span><b>${esc(f.full_name)}</b><br><span class="sm mut">${esc(f.bio||"")}</span></span></div>`).join(""):"<span class='sm mut'>À venir</span>"}</span></div>`}).join("")}${c.status==="ouverte"?`<button class="btn fill" style="margin-top:12px" onclick="go('login')">S’inscrire à cette classe</button>`:""}</div>`:""}</div>`}).join("")}</div></section>`}
+async function mcLink(id){const {data,error}=await sb.rpc("masterclass_link",{p_id:id});if(error)return toast(error.message);if(!S.session)return toast("Connectez-vous pour rejoindre.");if(!data)return toast("Le lien n’est pas encore disponible.");window.open(data,"_blank","noopener")}
+function master(){const up=S.mcs.filter(m=>new Date(m.starts_at)>=new Date(Date.now()-6*3600e3)),pa=S.mcs.filter(m=>!up.includes(m)).reverse();
+ const jb=m=>{const t=new Date(m.starts_at).getTime();if(Date.now()<t-300000){const o=new Date(t-300000);return`<button class="btn sq" disabled>Ouvre le ${o.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} à ${o.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","h")}</button>`}return`<button class="btn sq fill" onclick="mcLink('${m.id}')">Rejoindre</button>`};
+ return`<section class="s1"><div class="in"><h2><em>MASTER</em>CLASSES</h2><p class="mut sm">Sessions thématiques avec des professionnels, ouvertes au public. Le lien devient actif 5 minutes avant le début.</p><h3 style="margin-top:20px">À venir</h3>${up.map(m=>`<div class="card row sp"><span><b>${esc(m.title)}</b><br><span class="sm mut">${fd(m.starts_at)} · ${esc(m.speaker||"À confirmer")}</span></span>${jb(m)}</div>`).join("")||"<p class='mut'>Aucune masterclass programmée.</p>"}<h3 style="margin-top:20px">Déjà réalisées</h3>${pa.map(m=>`<div class="card row sp"><span><b>${esc(m.title)}</b><br><span class="sm mut">${fd(m.starts_at)} · ${esc(m.speaker||"")}</span></span><span class="pill">Terminée</span></div>`).join("")||"<p class='mut sm'>Aucune pour le moment.</p>"}</div></section>`}
+async function verif(){const v=$("#vc").value.trim();if(!v)return;const {data,error}=await sb.rpc("verify_certificate",{p_number:v});S.vr=error?error.message:(data&&data[0]?`Certificat valide : ${data[0].full_name}, ${lab(data[0].class_name)}, délivré le ${new Date(data[0].delivered_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}.`:"Aucun certificat avec ce numéro.");render()}
+function about(){return`<section class="s1"><div class="in"><h2>Qui sommes <em>nous</em></h2><div class="grid"><div class="card"><h3>Vision</h3><p class="sm mut">Faire de Goma un pôle d’excellence en création multimédia, audiovisuelle et design, en formant les talents qui façonneront le monde créatif de la région.</p></div><div class="card"><h3>Mission</h3><p class="sm mut">Former des créateurs capables de transformer des idées en projets professionnels, en combinant créativité, maîtrise technique, culture visuelle, esprit entrepreneurial et expérience terrain.</p></div></div><h2 style="margin-top:22px;font-size:20px">Nos piliers</h2><div class="grid">${[["Pratique avant tout","Chaque cours est structuré autour de projets concrets."],["Interdisciplinarité","Les 5 classes coexistent et se croisent."],["Excellence professionnelle","Formateurs praticiens actifs, jurys issus de l’industrie."],["Portfolio comme finalité","Chaque apprenant sort avec un portfolio solide."],["Esprit entrepreneurial","Des professionnels capables de lancer leur carrière."]].map(([a,b])=>`<div class="card"><h3>${a}</h3><p class="sm mut">${b}</p></div>`).join("")}</div><h2 style="margin-top:22px;font-size:20px">L’écosystème</h2><p class="sm mut">Academy, Studios, Labs, Events et Community : de la formation à la production, la recherche, les rencontres et le réseau des diplômés.</p><h2 style="margin-top:22px;font-size:20px">Questions fréquentes</h2>${FAQ.map(([q,a])=>`<details class="card"><summary><b>${q}</b></summary><p class="sm mut">${a}</p></details>`).join("")}<h2 style="margin-top:22px;font-size:20px">Vérifier un certificat</h2><div class="card row"><input id="vc" placeholder="HA-2026-0001" style="max-width:240px" aria-label="Numéro du certificat"><button class="btn sq fill" onclick="verif()">Vérifier</button><span class="sm">${esc(S.vr)}</span></div><p class="sm">Contact : artistes.a6studios@gmail.com · Goma, RDC</p></div></section>`}
+function legal(){return`<section class="s1"><div class="in"><h2>Confidentialité et <em>conditions</em></h2><p class="sm mut">Projet de texte à faire valider avant publication.</p><div class="card"><h3>Données collectées</h3><p class="sm mut">Nom, email, numéro WhatsApp, photo de profil et, pour les apprenants, la photo de la preuve de paiement.</p><h3>Utilisation</h3><p class="sm mut">Gérer les inscriptions, les cours, les présences, les notes et la délivrance des certificats. Les données ne sont pas vendues.</p><h3>Accès</h3><p class="sm mut">Seuls l’administration et les formateurs concernés voient les données d’un apprenant. Un apprenant ne voit que les siennes.</p><h3>Vos droits</h3><p class="sm mut">Vous pouvez demander la correction ou la suppression de vos données à artistes.a6studios@gmail.com.</p><h3>Conditions</h3><p class="sm mut">L’accès aux cours est ouvert après validation du paiement. Les séances ne sont pas enregistrées. Une phase est validée selon les conditions publiées par l’académie.</p></div></div></section>`}
+function loginPg(){return`<section class="s1"><div class="in"><div class="card" style="max-width:420px;margin:auto"><h2>Commence <em>ici</em></h2><p class="sm mut">Aucun mot de passe à retenir : vous vous connectez avec votre compte Google. Si c’est votre première visite, vous compléterez ensuite votre inscription.</p><button class="btn fill" style="width:100%" onclick="login()">Continuer avec Google</button></div></div></section>`}
+
+/* ---------- inscription ---------- */
+function regForm(){const R=S.reg,me=S.me,c=S.classes.find(x=>x.id===R.cls);if(R.n===""&&me)R.n=me.full_name||"";
+ const pv=(o)=>o?`<div class="row" style="margin-top:6px"><img class="av" src="${o.url}" alt="Aperçu"><span class="sm" style="color:#2fd37c">Photo prête ✓</span></div>`:"";
+ return`<section class="s1"><div class="in"><div class="card" style="max-width:520px;margin:auto"><h2>Terminer mon <em>inscription</em></h2><p class="sm mut">Connecté avec ${esc(S.session.user.email)}</p><div class="row"><button class="chip ${S.su==="ap"?"on":""}" onclick="S.su='ap';render()">Apprenant</button><button class="chip ${S.su==="fo"?"on":""}" onclick="S.su='fo';render()">Formateur</button></div>
+<label class="f">Nom complet</label><input value="${esc(R.n)}" oninput="S.reg.n=this.value"><label class="f">Numéro WhatsApp</label><input value="${esc(R.w)}" inputmode="tel" oninput="S.reg.w=this.value">
+<label class="f">Photo de profil (obligatoire, compressée automatiquement)</label><input type="file" accept="image/*" onchange="pickImg(this,'ph')">${pv(R.ph)}
+${S.su==="ap"?`<label class="f">Classe</label><select onchange="S.reg.cls=this.value;render()"><option value="">Choisir…</option>${S.classes.filter(x=>x.status==="ouverte").map(x=>`<option value="${x.id}" ${x.id===R.cls?"selected":""}>${esc(x.name)}</option>`).join("")}</select><h3 style="margin-top:16px">Paiement</h3>${c?`<p class="sm">Frais : <b>${FEES(c)}</b>. Payez par mobile money, puis ajoutez la photo de la preuve.</p>`:`<p class="sm mut">Choisissez une classe pour voir le montant.</p>`}<label class="f">Photo de la preuve de paiement</label><input type="file" accept="image/*" onchange="pickImg(this,'pf')">${pv(R.pf)}`:`<label class="f">Classe(s) où vous souhaitez enseigner</label>${S.classes.map(x=>`<label class="row sm" style="margin:4px 0"><input type="checkbox" style="width:auto" ${R.cl.includes(x.id)?"checked":""} onchange="togCl('${x.id}',this.checked)">${esc(x.name)}</label>`).join("")}<p class="sm mut">Après validation, l’administration vous attribuera vos disciplines.</p>`}
+<label class="row sm" style="margin-top:14px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" style="width:auto;margin-top:3px" ${R.acc?"checked":""} onchange="S.reg.acc=this.checked"><span>J’accepte la <a href="#legal" onclick="go('legal');return false">politique de confidentialité</a> et les conditions d’utilisation.</span></label>
+<button class="btn fill" style="width:100%;margin-top:16px" ${S.busy?"disabled":""} onclick="sendReg()">${S.busy?"Envoi…":"Envoyer"}</button></div></div></section>`}
+function togCl(id,v){const a=S.reg.cl;if(v&&!a.includes(id))a.push(id);if(!v)S.reg.cl=a.filter(x=>x!==id)}
+async function up(bucket,path,blob){const {error}=await sb.storage.from(bucket).upload(path,blob,{contentType:"image/jpeg",upsert:true});if(error)throw error}
+async function sendReg(){const R=S.reg,uid=S.session.user.id,ap=S.su==="ap";
+ if(!R.n.trim()||!R.w.trim()||!R.ph)return toast("Complétez vos informations et ajoutez une photo de profil.");
+ if(ap&&(!R.cls||!R.pf))return toast("Choisissez une classe et ajoutez la photo de la preuve de paiement.");
+ if(!ap&&!R.cl.length)return toast("Choisissez au moins une classe.");
+ if(!R.acc)return toast("Acceptez la politique de confidentialité et les conditions.");
+ S.busy=true;render();
+ try{const bucket=ap?"avatars":"teacher-photos",ph=`${uid}/photo.jpg`;await up(bucket,ph,R.ph.blob);let pf="";
+  if(ap){pf=`${uid}/proof-${Date.now()}.jpg`;await up("proofs",pf,R.pf.blob)}
+  const {error}=await sb.rpc("complete_registration",{p_role:ap?"apprenant":"formateur",p_name:R.n,p_whatsapp:R.w,p_photo:(ap?"avatars/":"teacher-photos/")+ph,p_classes:ap?[R.cls]:R.cl,p_proof:pf});
+  if(error)throw error;await loadMe();S.reg={n:"",w:"",cls:"",cl:[],ph:null,pf:null,acc:false};S.pg="dash"}
+ catch(e){toast(e.message||"Erreur d’envoi")}
+ S.busy=false;render()}
+
+/* ---------- espaces connectés ---------- */
+function waiting(){const me=S.me,ap=me.role==="apprenant",rej=(ap&&S.enr&&S.enr.status==="refuse")||(!ap&&me.status==="refuse");
+ if(rej)return`<section class="s1"><div class="in"><div class="card" style="max-width:520px;margin:auto"><h2>Dossier <em>refusé</em></h2>${S.enr?.reject_reason?`<div class="warnb">Motif : ${esc(S.enr.reject_reason)}</div>`:""}<p class="sm mut">Vous pouvez renvoyer une nouvelle preuve de paiement lisible.</p>${ap?`<input type="file" accept="image/*" id="np"><button class="btn fill" style="margin-top:12px" onclick="resend()">Renvoyer mon dossier</button>`:""}</div></div></section>`;
+ return`<section class="s1"><div class="in"><div class="card" style="max-width:480px;margin:auto"><h2>${ap?"Dossier en <em>vérification</em>":"Profil en <em>validation</em>"}</h2><p class="mut">Bonjour ${esc(me.full_name)}. ${ap?"Votre preuve de paiement est en cours de vérification. Vous accéderez à votre tableau de bord dès la validation par l’administration.":"L’administration examine votre profil et vous attribuera vos disciplines après validation."}</p><span class="pill">En attente</span></div></div></section>`}
+async function resend(){const f=$("#np").files[0];if(!f)return toast("Ajoutez une photo.");try{const b=await compress(f),p=`${S.me.id}/proof-${Date.now()}.jpg`;await up("proofs",p,b);const {error}=await sb.from("enrollments").update({proof_path:p}).eq("id",S.enr.id);if(error)throw error;await loadMe();toast("Dossier renvoyé.");render()}catch(e){toast(e.message)}}
+function soon(){return`<section class="s1"><div class="in"><div class="card" style="max-width:520px;margin:auto"><h2>${S.me.role==="formateur"?"Espace <em>formateur</em>":"Espace <em>apprenant</em>"}</h2><p class="mut">Bonjour ${esc(S.me.full_name)}, votre compte est validé. Vos outils (cours, présences, devoirs, parcours) arrivent dans la prochaine étape de la plateforme.</p></div></div></section>`}
+function dash(){if(!S.session)return loginPg();if(!S.me)return`<section class="s1"><div class="in"><p>Chargement…</p></div></section>`;
+ if(!S.me.registered)return regForm();
+ if(S.me.role!=="admin"&&S.me.status!=="valide"||(S.me.role==="apprenant"&&S.enr&&S.enr.status!=="valide"))return waiting();
+ if(S.me.role==="admin")return adminShell();return soon()}
+
+/* ---------- administration ---------- */
+const AT=[["home","Tableau de bord"],["ins","Inscriptions"],["ap","Apprenants"],["fo","Formateurs"],["cert","Certificats"],["mc","Masterclasses"],["cl","Classes"],["site","Site"]];
+function adminShell(){if(!AT.some(x=>x[0]===S.tab))S.tab="home";
+ const B=S.adm,body=!B.ready?"<p class='mut'>Chargement…</p>":{home:adHome,ins:adIns,ap:adAp,fo:adFo,cert:adCert,mc:adMc,cl:adCl,site:adSite}[S.tab]();
+ return`<section class="s1"><div class="in"><div class="row sp"><h2>Administration</h2><span class="mut sm">${esc(S.me.full_name||S.me.email)}</span></div><div class="tabs">${AT.map(([k,l])=>`<button class="chip ${k===S.tab?"on":""}" onclick="admTab('${k}')">${l}</button>`).join("")}</div>${body}</div></section>`+(S.zoom?`<div class="modal" role="dialog" onclick="S.zoom='';render()"><img src="${esc(S.zoom)}" alt="Preuve de paiement agrandie" style="max-width:100%;max-height:90vh;border-radius:10px"></div>`:"")}
+function admTab(t){S.tab=t;render()}
+async function loadAdmin(){
+ const [e,p,tc,td,ce,mc]=await Promise.all([sb.from("enrollments").select("*").order("created_at",{ascending:false}),sb.from("profiles").select("*").order("created_at",{ascending:false}),sb.from("teacher_classes").select("*"),sb.from("teacher_disciplines").select("*"),sb.from("certificates").select("*").order("delivered_at",{ascending:false,nullsFirst:true}),sb.from("masterclasses").select("*").order("starts_at")]);
+ const A=S.adm;A.enr=e.data||[];A.prof=p.data||[];A.tc=tc.data||[];A.td=td.data||[];A.cert=ce.data||[];A.mc=mc.data||[];A.P=Object.fromEntries(A.prof.map(x=>[x.id,x]));
+ A.url=A.url||{};const need=[];A.enr.filter(x=>x.status==="en_attente"&&x.proof_path&&!A.url[x.id]).forEach(x=>need.push(signed("proofs",x.proof_path).then(u=>A.url[x.id]=u)));
+ A.prof.filter(x=>x.photo_path&&!A.url["p"+x.id]).forEach(x=>{const [b,...r]=x.photo_path.split("/");need.push(b==="teacher-photos"?Promise.resolve(A.url["p"+x.id]=pub(x.photo_path)):signed(b,r.join("/")).then(u=>A.url["p"+x.id]=u))});
+ await Promise.all(need);A.ready=true;render()}
+const cn=id=>S.classes.find(c=>c.id===id)?.name||"?";
+function adHome(){const A=S.adm,pe=A.enr.filter(x=>x.status==="en_attente").length,pf=A.prof.filter(x=>x.role==="formateur"&&x.status==="en_attente"&&x.registered).length,cr=A.cert.filter(x=>x.status==="a_confirmer").length;
+ return`<div class="grid"><div class="card"><h3>Inscriptions à vérifier</h3><div class="timer">${pe}</div><button class="btn sq" onclick="admTab('ins')">Ouvrir</button></div><div class="card"><h3>Formateurs à valider</h3><div class="timer">${pf}</div><button class="btn sq" onclick="admTab('fo')">Ouvrir</button></div><div class="card"><h3>Certificats à délivrer</h3><div class="timer">${cr}</div><button class="btn sq" onclick="admTab('cert')">Ouvrir</button></div></div><h3 style="margin-top:20px">Remplissage des classes</h3>${S.classes.map(c=>{const n=A.enr.filter(x=>x.class_id===c.id&&x.status==="valide").length;return`<div class="card"><div class="row sp"><b>${esc(c.name)}</b><span class="sm mut">${n} / ${c.capacity}</span></div><div class="bar"><i style="width:${Math.min(100,100*n/c.capacity)}%"></i></div></div>`}).join("")}`}
+function adIns(){const A=S.adm,L=A.enr.filter(x=>x.status==="en_attente"||x.status==="refuse");
+ return`<h3>Dossiers à traiter</h3>${L.map(e=>{const p=A.P[e.learner_id]||{},c=S.classes.find(x=>x.id===e.class_id);return`<div class="card"><div class="row sp"><span class="row" style="flex-wrap:nowrap">${av(A.url["p"+p.id],p.full_name)}<span><b>${esc(p.full_name)}</b> ${e.resubmitted?'<span class="pill hot">Renvoyé</span>':""} ${e.status==="refuse"?'<span class="pill">Refusé</span>':""}<br><span class="sm mut">${esc(p.email)} · ${esc(p.whatsapp)}</span></span></span><span class="pill">${esc(c?.name||"")} · ${c?FEES(c):""}</span></div>
+ ${A.url[e.id]?`<img class="pr" src="${esc(A.url[e.id])}" alt="Preuve de paiement" onclick="S.zoom=S.adm.url['${e.id}'];render()"> <span class="sm mut">Cliquez pour agrandir</span>`:""}
+ ${e.reject_reason?`<div class="warnb">Refus : ${esc(e.reject_reason)}</div>`:""}
+ <div class="split"><div><label class="f">Nom</label><input id="n_${e.id}" value="${esc(p.full_name)}"><label class="f">WhatsApp</label><input id="w_${e.id}" value="${esc(p.whatsapp)}"></div><div><label class="f">Montant reçu ($)</label><input id="m_${e.id}" type="number" step="0.5" value="${e.amount_paid??e.amount_expected??""}"><label class="f">Note interne</label><input id="i_${e.id}" value="${esc(p.internal_note||"")}"></div></div>
+ <div class="row" style="margin-top:10px"><button class="btn sq fill" onclick="insOk('${e.id}',false)">Valider</button><button class="btn sq" onclick="insSave('${e.id}')">Enregistrer les infos</button><input id="r_${e.id}" placeholder="Motif du refus" style="max-width:260px"><button class="btn sq red" onclick="insNo('${e.id}')">Refuser</button></div></div>`}).join("")||"<p class='mut'>Aucun dossier en attente.</p>"}`}
+async function admRun(fn,ok){try{const {error}=await fn();if(error)throw error;if(ok)toast(ok);await loadAdmin()}catch(e){toast(e.message||"Erreur")}}
+function insSave(id){const e=S.adm.enr.find(x=>x.id===id);admRun(()=>sb.from("profiles").update({full_name:$("#n_"+id).value.trim(),whatsapp:$("#w_"+id).value.trim(),internal_note:$("#i_"+id).value}).eq("id",e.learner_id),"Informations enregistrées.")}
+async function insOk(id,force){const v=parseFloat($("#m_"+id).value);if(!(v>0))return toast("Saisissez le montant reçu.");insSave(id);const {error}=await sb.rpc("validate_enrollment",{p_id:id,p_paid:v,p_force:force});
+ if(error){if(!force&&/incomplet|complète/i.test(error.message)){if(confirm(error.message+". Valider quand même ?"))return insOk(id,true);return}return toast(error.message)}toast("Apprenant validé.");loadAdmin()}
+function insNo(id){const r=$("#r_"+id).value.trim();if(!r)return toast("Indiquez le motif du refus.");admRun(()=>sb.rpc("reject_enrollment",{p_id:id,p_reason:r}),"Dossier refusé.")}
+function adAp(){const A=S.adm,q=(A.q||"").toLowerCase(),L=A.enr.filter(x=>x.status==="valide").filter(e=>!q||(A.P[e.learner_id]?.full_name||"").toLowerCase().includes(q));
+ return`<input id="aq" placeholder="Rechercher un apprenant" value="${esc(A.q||"")}" oninput="S.adm.q=this.value;render();this.focus()" style="max-width:300px;margin-bottom:12px"><div class="wrap card"><table><tr><th>Apprenant</th><th>Classe</th><th>WhatsApp</th><th>Payé</th><th>Inscrit le</th></tr>${L.map(e=>{const p=A.P[e.learner_id]||{};return`<tr><td><span class="row" style="flex-wrap:nowrap">${av(A.url["p"+p.id],p.full_name)} ${esc(p.full_name)}</span></td><td>${esc(cn(e.class_id))}</td><td>${esc(p.whatsapp)}</td><td>${e.amount_paid??"—"} $</td><td>${new Date(e.validated_at||e.created_at).toLocaleDateString("fr-FR")}</td></tr>`}).join("")||"<tr><td colspan=5 class='mut'>Aucun apprenant validé.</td></tr>"}</table></div>`}
+function adFo(){const A=S.adm,L=A.prof.filter(x=>x.role==="formateur"&&x.registered);
+ return L.map(f=>{const cls=A.tc.filter(x=>x.profile_id===f.id).map(x=>x.class_id),mine=A.td.filter(x=>x.profile_id===f.id).map(x=>x.discipline_id),ds=S.discs.filter(d=>cls.includes(d.class_id));
+ return`<div class="card"><div class="row sp"><span class="row" style="flex-wrap:nowrap">${av(A.url["p"+f.id],f.full_name)}<span><b>${esc(f.full_name)}</b> <span class="pill ${f.status==="valide"?"ok":""}">${f.status==="valide"?"Validé":"En attente"}</span><br><span class="sm mut">${esc(f.email)} · ${esc(f.whatsapp)}</span></span></span><span class="sm mut">${cls.map(cn).map(esc).join(", ")}</span></div>
+ <label class="f">Disciplines attribuées</label>${ds.map(d=>`<label class="row sm" style="margin:3px 0"><input type="checkbox" style="width:auto" class="d_${f.id}" value="${d.id}" ${mine.includes(d.id)?"checked":""}>${esc(cn(d.class_id))} · ${esc(d.name)}</label>`).join("")}
+ <label class="f">Courte présentation (affichée avec sa photo sur « Quoi apprendre »)</label><textarea id="b_${f.id}" rows="2">${esc(f.bio||"")}</textarea>
+ <button class="btn sq fill" style="margin-top:8px" onclick="foOk('${f.id}')">${f.status==="valide"?"Enregistrer":"Valider le formateur"}</button></div>`}).join("")||"<p class='mut'>Aucun formateur inscrit.</p>"}
+function foOk(id){const ds=[...document.querySelectorAll(".d_"+id+":checked")].map(x=>x.value);admRun(()=>sb.rpc("validate_teacher",{p_id:id,p_disciplines:ds,p_bio:$("#b_"+id).value}),"Formateur enregistré.").then(loadPublic).then(render)}
+function adCert(){const A=S.adm;return`<h3>À délivrer</h3>${A.cert.filter(x=>x.status==="a_confirmer").map(c=>`<div class="card row sp"><span><b>${esc(A.P[c.learner_id]?.full_name)}</b><br><span class="sm mut">${esc(cn(c.class_id))} · moyenne ${c.average!=null?nm(c.average):"—"}/10</span></span><button class="btn sq fill" onclick="admRun(()=>sb.rpc('deliver_certificate',{p_id:'${c.id}'}),'Certificat délivré.')">Délivrer</button></div>`).join("")||"<p class='mut'>Aucun.</p>"}<h3 style="margin-top:20px">Délivrés</h3>${A.cert.filter(x=>x.status==="delivre").map(c=>`<div class="card row sp"><span><b>${esc(A.P[c.learner_id]?.full_name)}</b><br><span class="sm mut">${esc(cn(c.class_id))}</span></span><span class="pill ok">${esc(c.number)}</span></div>`).join("")||"<p class='mut sm'>Aucun.</p>"}`}
+function adMc(){const A=S.adm;return`<div class="card"><h3>Nouvelle masterclass</h3><div class="split"><div><label class="f">Titre</label><input id="mt"><label class="f">Intervenant</label><input id="ms"></div><div><label class="f">Date et heure</label><input id="md" type="datetime-local"><label class="f">Lien Google Meet</label><input id="ml" placeholder="https://meet.google.com/…"></div></div><button class="btn sq fill" style="margin-top:10px" onclick="mcAdd()">Ajouter</button></div>${A.mc.map(m=>`<div class="card"><div class="row sp"><span><b>${esc(m.title)}</b><br><span class="sm mut">${fd(m.starts_at)} · ${esc(m.speaker||"")}</span></span><button class="btn sq" onclick="mcDel('${m.id}')">Supprimer</button></div><div class="row" style="margin-top:8px"><input id="l_${m.id}" value="${esc(m.link||"")}" placeholder="Lien Meet" style="max-width:420px"><button class="btn sq" onclick="mcLinkSave('${m.id}')">Enregistrer le lien</button></div></div>`).join("")}`}
+function mcAdd(){const t=$("#mt").value.trim(),d=$("#md").value;if(!t||!d)return toast("Titre et date obligatoires.");admRun(()=>sb.from("masterclasses").insert({title:t,speaker:$("#ms").value.trim()||null,starts_at:new Date(d).toISOString(),link:$("#ml").value.trim()||null}),"Masterclass ajoutée.").then(loadPublic).then(render)}
+function mcDel(id){if(!confirm("Supprimer cette masterclass ?"))return;admRun(()=>sb.from("masterclasses").delete().eq("id",id),"Supprimée.").then(loadPublic).then(render)}
+function mcLinkSave(id){admRun(()=>sb.from("masterclasses").update({link:$("#l_"+id).value.trim()||null}).eq("id",id),"Lien enregistré.")}
+function adCl(){return S.classes.map(c=>`<div class="card"><b>${esc(c.name)}</b><div class="split"><div><label class="f">Statut</label><select id="s_${c.id}">${[["ouverte","Inscriptions ouvertes"],["fermee","Fermée (complet)"],["inactive","Inactive (bientôt)"]].map(([v,l])=>`<option value="${v}" ${c.status===v?"selected":""}>${l}</option>`).join("")}</select></div><div class="row"><div><label class="f">Frais ($)</label><input id="f_${c.id}" type="number" value="${c.fee_usd??""}" style="max-width:110px"></div><div><label class="f">Places</label><input id="c_${c.id}" type="number" value="${c.capacity}" style="max-width:110px"></div></div></div><button class="btn sq fill" style="margin-top:8px" onclick="clSave('${c.id}')">Enregistrer</button></div>`).join("")}
+function clSave(id){const f=$("#f_"+id).value;admRun(()=>sb.from("classes").update({status:$("#s_"+id).value,fee_usd:f===""?null:parseFloat(f),capacity:parseInt($("#c_"+id).value)||50}).eq("id",id),"Classe mise à jour.").then(loadPublic).then(render)}
+function adSite(){const A=S.adm;return`<div class="card"><h3>Numéro WhatsApp du bouton « Une question ? »</h3><input id="wa" value="${esc(S.set.whatsapp||"")}" placeholder="243…" style="max-width:260px"><button class="btn sq fill" style="margin-left:8px" onclick="waSave()">Enregistrer</button></div><div class="card"><h3>Top Projects</h3>${S.proj.map(p=>`<div class="row sp chk"><span><b>${esc(p.title)}</b> · <span class="sm mut">${esc(p.description||"")}</span></span><button class="btn sq" onclick="pjDel('${p.id}')">Supprimer</button></div>`).join("")}<div class="row" style="margin-top:10px"><input id="pt" placeholder="Titre" style="max-width:200px"><input id="pd" placeholder="Description" style="max-width:320px"><button class="btn sq fill" onclick="pjAdd()">Ajouter</button></div></div>`}
+function waSave(){admRun(()=>sb.from("app_settings").upsert({key:"whatsapp",value:$("#wa").value.replace(/\D/g,"")}),"Numéro enregistré.").then(loadPublic).then(render)}
+function pjAdd(){const t=$("#pt").value.trim();if(!t)return;admRun(()=>sb.from("site_projects").insert({title:t,description:$("#pd").value.trim(),position:S.proj.length+1}),"Projet ajouté.").then(loadPublic).then(render)}
+function pjDel(id){admRun(()=>sb.from("site_projects").delete().eq("id",id),"Supprimé.").then(loadPublic).then(render)}
+
+/* ---------- coque du site ---------- */
+function render(){
+ const L=[["home","Accueil"],["courses","Explorer les cours"],["master","Masterclasses"],["about","Qui sommes nous"]],logged=!!S.session;
+ $("#nav").innerHTML=L.map(([k,l])=>`<a href="#${k}" class="${S.pg===k?"on":""}" onclick="go('${k}');return false">${l}</a>`).join("")+(logged?`<a href="#dash" class="r ${S.pg==="dash"?"on":""}" onclick="go('dash');return false">Mon espace</a><a href="#" onclick="logout();return false">Se déconnecter</a>`:`<a href="#login" class="r ${S.pg==="login"?"on":""}" onclick="go('login');return false">Se connecter</a>`);
+ $("#nav").className=S.menu?"open":"";$("#burger").setAttribute("aria-expanded",S.menu);
+ const act=document.activeElement,id=act&&act.id,pos=act&&act.selectionStart;
+ $("#app").innerHTML=!S.loaded?`<section class="s1"><div class="in"><p class="mut">Chargement…</p></div></section>`:({home,courses,master,about,legal,login:loginPg,dash,signup:()=>S.session?dash():loginPg()}[S.pg]||home)();
+ $("#foot").innerHTML=`© Heartist Academy · Goma, RDC · <a href="#legal" onclick="go('legal');return false">Confidentialité et conditions</a>`;
+ const wa=(S.set.whatsapp||"").replace(/\D/g,"");$("#wa").style.display=wa?"":"none";if(wa)$("#wa").href="https://wa.me/"+wa;
+ let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=S.toast;t.style.display=S.toast?"":"none";
+ if(id){const e=document.getElementById(id);if(e&&e!==act){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}}
+async function boot(){
+ const fromOAuth=location.search.includes("code=")||location.hash.includes("access_token");const h=location.hash.replace("#","");if(["home","courses","master","about","legal","login","dash"].includes(h))S.pg=h;
+ render();
+ await loadPublic();await loadMe();
+ if(S.session&&(h===""||h==="login"||fromOAuth))S.pg="dash";
+ render();
+ if(S.me?.role==="admin")loadAdmin();
+ sb.auth.onAuthStateChange(async(ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"){await loadMe();if(S.me?.role==="admin"&&!S.adm.ready)loadAdmin();render()}});
 }
-async function init(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){
-    app.innerHTML=head+'<p>Connectez-vous avec votre compte Google pour continuer.</p><button class="g" id="b">Continuer avec Google</button><div class="err" id="e"></div>';
-    document.getElementById("b").onclick=login; return;
-  }
-  const {data:p,error}=await sb.from("profiles").select("full_name,email,role,status").eq("id",session.user.id).single();
-  app.innerHTML=head+'<p>Connexion réussie.</p>'+
-   (p?`<div class="row"><span>Nom</span><span>${esc(p.full_name)}</span></div><div class="row"><span>E-mail</span><span>${esc(p.email)}</span></div><div class="row"><span>Rôle</span><span>${esc(p.role)}</span></div><div class="row"><span>Statut</span><span>${esc(p.status)}</span></div>`:`<div class="err">${esc(error?.message||"Profil introuvable")}</div>`)+
-   '<button class="o" id="o">Se déconnecter</button>';
-  document.getElementById("o").onclick=async()=>{await sb.auth.signOut();location.reload()};
-}
-init();
-</script></body></html>
+boot();
+
+</script>
+</body>
+</html>
