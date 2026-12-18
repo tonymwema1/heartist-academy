@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heartist Academy · Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--card:#161616;--line:#2a2a2a;--tx:#f2f2f2;--mut:#9a9a9a;--red:#e5262b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font-family:Archivo,system-ui,sans-serif;padding:16px}
+.c{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px 24px;text-align:center}
+h1{font-weight:900;letter-spacing:.04em;margin:0 0 4px;font-size:26px}h1 b{color:var(--red)}
+p{color:var(--mut);font-size:14px;line-height:1.5}
+button{width:100%;padding:13px;border-radius:8px;border:0;font:700 15px Archivo,sans-serif;cursor:pointer;margin-top:12px}
+.g{background:#fff;color:#111}.r{background:var(--red);color:#fff}.o{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.row{text-align:left;font-size:14px;border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:12px}.row span:first-child{color:var(--mut)}
+.err{color:#ff8a8a;font-size:13px;margin-top:12px}
+</style></head><body>
+<div class="c" id="app"><h1>HEARTIST <b>ACADEMY</b></h1><p>Chargement…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb = supabase.createClient("https://kxonxfsswmeafhpuoylg.supabase.co","sb_publishable_3_lloYzVieLyeRlEU3KGpQ_VZDkWYFx");
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const head='<h1>HEARTIST <b>ACADEMY</b></h1>';
+async function login(){
+  const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+  if(error) document.getElementById("e").textContent=error.message;
+}
+async function init(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){
+    app.innerHTML=head+'<p>Connectez-vous avec votre compte Google pour continuer.</p><button class="g" id="b">Continuer avec Google</button><div class="err" id="e"></div>';
+    document.getElementById("b").onclick=login; return;
+  }
+  const {data:p,error}=await sb.from("profiles").select("full_name,email,role,status").eq("id",session.user.id).single();
+  app.innerHTML=head+'<p>Connexion réussie.</p>'+
+   (p?`<div class="row"><span>Nom</span><span>${esc(p.full_name)}</span></div><div class="row"><span>E-mail</span><span>${esc(p.email)}</span></div><div class="row"><span>Rôle</span><span>${esc(p.role)}</span></div><div class="row"><span>Statut</span><span>${esc(p.status)}</span></div>`:`<div class="err">${esc(error?.message||"Profil introuvable")}</div>`)+
+   '<button class="o" id="o">Se déconnecter</button>';
+  document.getElementById("o").onclick=async()=>{await sb.auth.signOut();location.reload()};
+}
+init();
+</script></body></html>
