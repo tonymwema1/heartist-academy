@@ -78,6 +78,8 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 | Le **bouton S'inscrire fixe** sur mobile | `js/public.js`, fonction `ctaBar()` ; style `#ctabar` dans `css/theme.css` |
 | L'**en-tête de bienvenue** des espaces connectés | `welcomeHd()` dans `js/core.js` ; chiffres dans `learnerHd()`, `teacherHd()`, `adminHd()` |
 | La **page de connexion** | `js/public.js`, fonction `loginPg()` |
+| Le **certificat** (modèle SVG) | `img/certificat.svg` pour le dessin (champs `{{NAME}}`, `{{CLS}}`, `{{DATE}}`, `{{NUM}}`…) ; le remplissage et les textes par classe sont dans `js/apprenant.js` (`CERT_DOM`, `certSvg()`) |
+| Le **profil** (modifier / supprimer un compte, par l’utilisateur ou l’admin) | `js/profil.js` ; fonctions SQL `delete_my_account` et `admin_delete_user` |
 | Le menu du haut | `js/main.js`, fonction `render()` |
 | Les **règles de présence / notes** côté affichage | `js/formateur.js`, `js/apprenant.js` (les règles de calcul sont dans la base, voir §5) |
 | Le numéro WhatsApp, les **Top projets**, les masterclasses, les classes (prix, places, ouverture) | **Pas dans le code** : espace Administration du site |
