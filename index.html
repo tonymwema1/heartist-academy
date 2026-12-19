@@ -5,11 +5,10 @@
 <title>Heartist Academy</title>
 <meta name="description" content="Heartist Academy, académie des industries créatives à Goma, RDC.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://kxonxfsswmeafhpuoylg.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200;400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://kxonxfsswmeafhpuoylg.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 
 :root{--b0:#000;--b1:#2a2a2a;--b2:#3d3d3d;--ink:#fff;--mut:#b5b5b5;--red:#ff1414;--ghost:#5a5a5a;--band:#fff;--bandink:#333;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--b0:#fff;--b1:#eee;--b2:#dcdcdc;--ink:#111;--mut:#555;--red:#e00000;--ghost:#aaa;--band:#111;--bandink:#eee;color-scheme:light}}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--b0);color:var(--ink);font:400 15px/1.55 Archivo,system-ui,sans-serif}
 header{background:var(--b0);display:flex;justify-content:flex-end;align-items:center;padding:12px 20px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--b2)}
@@ -58,10 +57,113 @@ label.f{display:block;margin:10px 0 4px;font-size:12px;color:var(--mut)}
 a{color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media print{header,footer,.wa,.tabs,.btn,.chip,.toast,.burger{display:none!important}body,.s1,.card{background:#fff!important;color:#000!important}}
 
+/* ===== Thème A6 : sombre, accent rouge, DM Sans + JetBrains Mono ===== */
+:root{--b0:#0a0a0b;--b1:#0f1012;--b2:#23252b;--ink:#e6e8ee;--mut:#9aa0ad;--red:#dd333c;--ghost:#4a4d57;--band:#e6e8ee;--bandink:#15161a;color-scheme:dark}
+html{scroll-behavior:smooth}
+body{font:400 15px/1.6 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+::selection{background:rgba(221,51,60,.35);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0a0a0b}::-webkit-scrollbar-thumb{background:#2a2c33;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--red)}
+h1,h2,h3{font-family:"Instrument Sans","DM Sans",system-ui,sans-serif;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4.4vw,52px);font-weight:500;line-height:1.02;margin-bottom:16px}h2 em{font-style:normal;color:var(--red)}
+h3{font-weight:600}
+.mono,.eb{font-family:"JetBrains Mono",ui-monospace,monospace}
+.eb{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--mut);margin:0 0 18px}.eb:before{content:"";width:34px;height:1px;background:var(--mut);opacity:.6}
+.eb b{color:var(--red);font-weight:500}
+/* en-tête */
+header{background:rgba(10,10,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);justify-content:space-between;padding:14px clamp(16px,4vw,40px);border-bottom:1px solid rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}.brand b{font-family:"Instrument Sans",sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em;line-height:1}.brand small{display:block;font:500 9px "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--mut);margin-top:4px;text-transform:uppercase}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 18px rgba(221,51,60,.8)}
+#nav{font-weight:500;font-size:14px;gap:26px;align-items:center}#nav a{color:var(--mut);transition:color .3s}#nav a:hover,#nav a.on{color:#fff}
+#nav a.r{color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 18px;transition:all .3s}#nav a.r:hover{border-color:var(--red);box-shadow:0 0 30px -8px rgba(221,51,60,.7)}
+@media(max-width:700px){header{padding:12px 16px}#nav{background:transparent}#nav a.r{text-align:center}}
+/* boutons */
+.btn{padding:13px 26px;font-weight:500;font-size:14px;letter-spacing:.01em;transition:all .3s;background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--ink)}
+.btn:hover{border-color:var(--red);color:#fff}
+.btn.fill{background:var(--red);border-color:var(--red);color:#fff}.btn.fill:hover{box-shadow:0 0 40px -5px rgba(221,51,60,.6);transform:translateY(-2px)}
+.btn.red{background:transparent;border-color:rgba(255,255,255,.2)}.btn.sq{padding:8px 16px;border-radius:999px;font-size:13px}
+.btn:disabled:hover{border-color:rgba(255,255,255,.2);transform:none;box-shadow:none}
+/* cartes, champs, pastilles (espaces connectés) */
+.card{background:var(--b1);border:1px solid var(--b2);border-radius:18px;padding:20px;transition:border-color .3s}.s1 .card{background:var(--b0)}
+.s0{background:var(--b0)}.s1{background:var(--b1)}
+input,select,textarea{background:var(--b1);border:1px solid var(--b2);border-radius:12px;padding:11px 13px;transition:border-color .2s}input:focus,select:focus,textarea:focus{border-color:var(--red);outline:none}
+.s1 input,.s1 select,.s1 textarea{background:var(--b0)}
+.chip{border-color:var(--b2);font-weight:500;transition:all .25s}.chip:hover{border-color:var(--red)}.chip.on{box-shadow:0 0 28px -8px rgba(221,51,60,.7)}
+.pill{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 11px}
+.timer{font-family:"JetBrains Mono",monospace;font-weight:500}
+.in{max-width:1240px;padding:clamp(40px,7vw,96px) clamp(18px,4vw,40px)}
+th{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+/* apparition */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in2{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.mq-track{animation:none!important}}
+/* hero */
+.hero2{position:relative;min-height:min(92svh,860px);display:flex;align-items:flex-end;overflow:hidden;background:var(--b0);isolation:isolate}
+.hero2 .bg{position:absolute;inset:0;z-index:-3;background:var(--b0) url("https://www.a6studioinc.com/hero-bg.jpg") 78% 20%/cover no-repeat;opacity:.34;filter:grayscale(1) contrast(1.1)}
+.hero2:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,var(--b0) 8%,rgba(10,10,11,.55) 55%,rgba(10,10,11,.25)),linear-gradient(0deg,var(--b0) 2%,transparent 45%)}
+.hero2:after{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000 30%,transparent 90%);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 90%)}
+.hero2 .hin{width:100%;max-width:1240px;margin:0 auto;padding:clamp(110px,18vh,170px) clamp(18px,4vw,40px) clamp(28px,5vw,56px)}
+.dx{font-family:"Instrument Sans","DM Sans",sans-serif;font-weight:500;line-height:.96;letter-spacing:-.035em;font-size:clamp(2.7rem,8.4vw,8.2rem);margin:0 0 28px}.dx em{font-style:normal;color:var(--red)}
+.lead{max-width:56ch;color:var(--mut);font-size:clamp(15px,1.5vw,18px)}
+.ctas2{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;margin-top:clamp(40px,7vw,80px);border-top:1px solid rgba(255,255,255,.1)}
+.hstats div{padding:18px 0 0}.hstats b{display:block;font:500 clamp(26px,3.4vw,42px)/1 "Instrument Sans",sans-serif;letter-spacing:-.03em}.hstats span{display:block;margin-top:6px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+/* bandeau défilant */
+.mq{overflow:hidden;border-block:1px solid var(--b2);background:var(--b0);padding:18px 0;white-space:nowrap}
+.mq-track{display:inline-flex;gap:46px;animation:mq 42s linear infinite;padding-right:46px}.mq:hover .mq-track{animation-play-state:paused}
+.mq span{font:500 clamp(20px,3vw,34px) "Instrument Sans",sans-serif;letter-spacing:-.02em;color:var(--ghost);display:inline-flex;align-items:center;gap:46px}.mq span:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* classes en cartes image */
+.cgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:34px}
+.ccard{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:3/4;border-radius:22px;overflow:hidden;border:1px solid var(--b2);padding:20px;text-align:left;color:#fff;cursor:pointer;background:var(--b1);font:inherit;isolation:isolate;transition:border-color .4s,transform .5s}
+.ccard .im{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;transition:transform 1.1s cubic-bezier(.2,.7,.2,1);filter:saturate(.85)}
+.ccard:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(10,10,11,.96) 6%,rgba(10,10,11,.35) 52%,rgba(10,10,11,.1))}
+.ccard:hover{border-color:var(--red);transform:translateY(-4px)}.ccard:hover .im{transform:scale(1.07)}
+.ccard .n{position:absolute;top:18px;left:20px;font:500 12px "JetBrains Mono",monospace;color:var(--red);letter-spacing:.1em}
+.ccard .st{position:absolute;top:14px;right:16px}
+.ccard h3{font-size:clamp(20px,2vw,26px);margin:0 0 6px;font-weight:500;line-height:1.1}
+.ccard small{color:#c3c7d1;font-size:12.5px}.ccard .go{margin-top:12px;font:500 11px "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:8px}.ccard .go:after{content:"→";color:var(--red);transition:transform .3s}.ccard:hover .go:after{transform:translateX(6px)}
+/* processus */
+.steps{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:34px;border-top:1px solid var(--b2)}
+.step{padding:26px 24px 30px 0;border-bottom:1px solid var(--b2)}@media(min-width:900px){.step{border-bottom:0;border-right:1px solid var(--b2);padding:26px 26px 6px}.step:first-child{padding-left:0}.step:last-child{border-right:0}}
+.step .num{font:500 13px "JetBrains Mono",monospace;color:var(--red)}.step h3{font-size:22px;margin:14px 0 8px;font-weight:500}.step p{margin:0;color:var(--mut);font-size:14px}
+/* showcase studio */
+.show{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-top:30px}@media(max-width:900px){.show{grid-template-columns:repeat(2,1fr)}}
+.show a{position:relative;display:block;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:1px solid var(--b2);text-decoration:none;color:#fff;background:var(--b1)}.show a:nth-child(even){transform:translateY(28px)}@media(max-width:900px){.show a:nth-child(even){transform:none}}
+.show a i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 1s cubic-bezier(.2,.7,.2,1)}.show a:hover i{transform:scale(1.06)}
+.show a:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,10,11,.85),transparent 55%)}.show a span{position:absolute;left:16px;bottom:14px;z-index:2;font:500 11px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+.studio{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+/* pourquoi */
+.why2{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:30px;border:1px solid var(--b2);border-radius:20px;overflow:hidden}
+.why2 div{padding:26px;border-right:1px solid var(--b2);border-bottom:1px solid var(--b2);margin:-1px -1px 0 0;transition:background .3s}.why2 div:hover{background:var(--b1)}
+.why2 b{display:block;font:500 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--red);margin-bottom:12px}.why2 span{font:500 20px/1.25 "Instrument Sans",sans-serif;letter-spacing:-.01em}
+/* projets */
+.proj{grid-template-columns:1fr;gap:0;border-top:1px solid var(--b2);margin:0}.proj i{display:none}.proj p{background:none;color:var(--ink);padding:20px 0;border-bottom:1px solid var(--b2);font-size:clamp(16px,2vw,22px)}.proj p b{font-family:"Instrument Sans",sans-serif;font-weight:500}
+/* CTA */
+.cta2{position:relative;overflow:hidden;text-align:center;border-top:1px solid var(--b2);background:radial-gradient(ellipse at 50% 120%,rgba(221,51,60,.28),transparent 60%),var(--b0)}
+.cta2 .dx{font-size:clamp(2.2rem,6.4vw,6rem)}
+/* page cours */
+.chead{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:150px;border-radius:14px;overflow:hidden;padding:18px;isolation:isolate;margin:-4px}
+.chead .im{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;filter:saturate(.8);transition:transform .9s}.chead:hover .im{transform:scale(1.05)}
+.chead:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,10,11,.92),rgba(10,10,11,.3))}
+.chead b{font:500 clamp(20px,2.6vw,30px) "Instrument Sans",sans-serif;letter-spacing:-.02em}
+.dcard{display:grid;gap:16px;grid-template-columns:auto 1fr;padding:18px 0;border-top:1px solid var(--b2)}.dcard .num{font:500 12px "JetBrains Mono",monospace;color:var(--red);padding-top:4px}
+.dcard ul{margin:8px 0 0;padding-left:18px;color:var(--mut)}
+.tchip{display:inline-flex;align-items:center;gap:10px;margin:8px 12px 0 0;padding:6px 14px 6px 6px;border:1px solid var(--b2);border-radius:999px}
+.tchip .av{width:34px;height:34px}.tchip small{display:block;color:var(--mut);max-width:34ch;font-size:12px;line-height:1.3}
+/* pied de page */
+footer{background:var(--b0);border-top:1px solid var(--b2);padding:46px clamp(18px,4vw,40px) 30px;text-align:left;color:var(--mut)}
+.fgrid{max-width:1240px;margin:0 auto;display:grid;gap:30px;grid-template-columns:2fr 1fr 1fr}@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+.fgrid b{display:block;font:500 11px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);margin-bottom:12px}.fgrid a{display:block;color:var(--mut);text-decoration:none;margin:6px 0;font-size:14px}.fgrid a:hover{color:#fff}
+.fbot{max-width:1240px;margin:34px auto 0;padding-top:18px;border-top:1px solid var(--b2);font:500 11px "JetBrains Mono",monospace;letter-spacing:.08em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wa{background:#25d366}
+
+.fgrid a.brand{display:flex;margin:0 0 14px;color:var(--ink)}.fgrid .brand b{font:600 17px "Instrument Sans",sans-serif;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:0}.fgrid .brand small{margin-top:4px}
+@media(max-width:600px){.cgrid{grid-template-columns:1fr 1fr;gap:10px}.ccard{padding:13px;border-radius:16px}.ccard h3{font-size:15px}.ccard small{font-size:11px}.ccard .st{top:10px;right:10px}.ccard .n{top:12px;left:13px}.hstats{grid-template-columns:1fr 1fr}.dcard{grid-template-columns:1fr;gap:6px}.chead{min-height:120px}}
+
 </style>
 </head>
 <body>
-<header><button id="burger" class="burger" aria-label="Menu" aria-expanded="false" onclick="S.menu=!S.menu;render()">☰ Menu</button><nav id="nav" aria-label="Navigation principale"></nav></header>
+<header><a class="brand" href="#home" onclick="go('home');return false"><i></i><span><b>Heartist Academy</b><small>by A6 Studio</small></span></a><button id="burger" class="burger" aria-label="Menu" aria-expanded="false" onclick="S.menu=!S.menu;render()">☰ Menu</button><nav id="nav" aria-label="Navigation principale"></nav></header>
 <div id="app"></div>
 <footer id="foot"></footer>
 <a id="wa" class="wa" target="_blank" rel="noopener" style="display:none">Une question ? WhatsApp</a>
@@ -211,7 +313,7 @@ function render(){
  const act=document.activeElement,id=act&&act.id,pos=act&&act.selectionStart;
  $("#app").innerHTML=!S.loaded?`<section class="s1"><div class="in"><p class="mut">Chargement…</p></div></section>`:({home,courses,master,about,legal,demo:demoPg,login:loginPg,dash,signup:()=>S.session?dash():loginPg()}[S.pg]||home)();
  if(DEMO.on&&S.pg!=="demo")$("#app").insertAdjacentHTML("afterbegin",demoBar());
- $("#foot").innerHTML=`© Heartist Academy · Goma, RDC · <a href="#legal" onclick="go('legal');return false">Confidentialité et conditions</a>`;
+ $("#foot").innerHTML=footHtml();if(typeof reveal==="function")requestAnimationFrame(reveal);
  const wa=(S.set.whatsapp||"").replace(/\D/g,"");$("#wa").style.display=wa?"":"none";if(wa)$("#wa").href="https://wa.me/"+wa;
  let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=S.toast;t.style.display=S.toast?"":"none";
  if(id){const e=document.getElementById(id);if(e&&e!==act){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}}
@@ -498,6 +600,49 @@ async function demoAs(role){
  DEMO.session={user:{id}};S.session=DEMO.session;S.me=DEMO.db.profiles.find(p=>p.id===id);S.enr=role==="apprenant"?DEMO.db.enrollments.find(e=>e.learner_id===id):null;
  S.adm={};S.tab="home";Object.assign(T,{ready:false,loading:false,tab:"pres",sel:"",disc:""});Object.assign(L,{ready:false,loading:false,tab:"cours"});
  go("dash");if(role==="admin")loadAdmin()}
+
+
+/* ===================== Interface A6 : accueil, cours, pied de page ===================== */
+const A6="https://www.a6studioinc.com/";
+const CIMG=["work-dc_virunga.jpg","work-kanan.jpg","hero-bg.jpg","work-the_stage.jpg","work-visa_mali.jpg"];
+const cimg=(c,i)=>A6+CIMG[(typeof i==="number"?i:S.classes.findIndex(x=>x.id===c.id))%CIMG.length];
+const stLab=c=>c.status==="ouverte"?["Ouverte","ok"]:c.status==="fermee"?["Complet",""]:["Bientôt",""];
+const rv=(d)=>window.__revPg===S.pg?"":`rv${d?" d"+d:""}`;
+function home(){
+ const cl=S.classes,nd=S.discs.length,cap=(cl.find(c=>c.status==="ouverte")||cl[0]||{}).capacity||50;
+ const marq=S.discs.map(d=>`<span>${esc(d.name)}</span>`).join("");
+ return`<section class="hero2"><div class="bg"></div><div class="hin">
+ <p class="eb"><b>●</b> Académie des industries créatives · Goma, RDC</p>
+ <h1 class="dx">Formez-vous aux métiers créatifs, <em>depuis Goma.</em></h1>
+ <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
+ <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div>
+ <div class="hstats"><div><b>${cl.length||5}</b><span>Classes</span></div><div><b>${nd||10}</b><span>Disciplines</span></div><div><b>${cap}</b><span>Places par classe</span></div><div><b>Live</b><span>Cours sur Google Meet</span></div></div>
+ </div></section>
+ <div class="mq" aria-hidden="true"><div class="mq-track">${marq}${marq}</div></div>
+ <section class="s0"><div class="in"><p class="eb ${rv()}"><b>01</b> Les classes</p><h2 class="${rv(1)}">5 classes, <em>un métier</em> à chaque fois.</h2><p class="lead ${rv(2)}">Chaque classe regroupe les disciplines les plus proches par leur nature, leurs outils et leurs débouchés professionnels.</p>
+ <div class="cgrid">${cl.map((c,i)=>{const [t,k]=stLab(c),n=S.discs.filter(d=>d.class_id===c.id).length;return`<button class="ccard ${rv(i%4+1)}" onclick="S.open['c:${c.id}']=true;go('courses')"><span class="im" style="background-image:url('${cimg(c,i)}')"></span><span class="n">0${i+1}</span><span class="pill st ${k}">${t}</span><h3>${esc(lab(c.name))}</h3><small>${n} discipline${n>1?"s":""} · ${FEES(c)}</small><span class="go">Voir la classe</span></button>`}).join("")}</div></div></section>
+ <section class="s1"><div class="in"><p class="eb ${rv()}"><b>02</b> Comment ça marche</p><h2 class="${rv(1)}">De l’inscription <em>au certificat.</em></h2>
+ <div class="steps">${[["Inscription","Choisissez votre classe, envoyez votre photo et la preuve de paiement. L’équipe valide votre dossier."],["Cours en direct","Les cours se donnent en direct sur Google Meet, avec trois appels de présence à cocher à chaque séance."],["Devoirs et notes","Rendez vos devoirs par lien, recevez votre note sur 10 et les retours de votre formateur."],["Certificat","Quand tous les cours de votre classe sont validés, votre certificat est délivré et vérifiable en ligne."]].map(([t,p],i)=>`<div class="step ${rv(i+1)}"><span class="num">0${i+1}</span><h3>${t}</h3><p>${p}</p></div>`).join("")}</div></div></section>
+ <section class="s0"><div class="in"><div class="studio"><div><p class="eb ${rv()}"><b>03</b> Le studio derrière l’académie</p><h2 class="${rv(1)}" style="margin:0">Apprenez sur de <em>vrais projets.</em></h2></div><a class="btn ${rv(2)}" href="${A6}" target="_blank" rel="noopener">Découvrir A6 Studio →</a></div>
+ <div class="show">${[["work-dc_virunga.jpg","Campagne · DC Virunga"],["work-kanan.jpg","Film · Kanan"],["work-the_stage.jpg","Événement · The Stage"],["work-visa_mali.jpg","Marque · Visa Mali"]].map(([f,t],i)=>`<a class="${rv(i+1)}" href="${A6}" target="_blank" rel="noopener"><i style="background-image:url('${A6+f}')"></i><span>${t}</span></a>`).join("")}</div></div></section>
+ <section class="s1"><div class="in"><p class="eb ${rv()}"><b>04</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length?S.proj.map(p=>`<div class="proj ${rv()}"><i></i><p><b>${esc(p.title)}</b> · ${esc(p.description||"")}</p></div>`).join(""):`<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
+ <section class="s0"><div class="in"><p class="eb ${rv()}"><b>05</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
+ <div class="why2">${[["ACADEMY","Formation et développement des talents créatifs"],["STUDIOS","Production de projets professionnels réels"],["LABS","Recherche, expérimentation et innovation"],["EVENTS","Conférences, expositions et rencontres"]].map(([a,b],i)=>`<div class="${rv(i+1)}"><b>0${i+1} · ${a}</b><span>${b}</span></div>`).join("")}</div></div></section>
+ <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`}
+function courses(){
+ return`<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Ouvrez une classe pour voir ses disciplines et ses formateurs. Chaque discipline est un cours, et le certificat est délivré quand tous les cours de la classe sont validés.</p><div style="height:22px"></div>
+ ${S.classes.map((c,ci)=>{const o=S.open["c:"+c.id],ds=S.discs.filter(d=>d.class_id===c.id),[t,k]=stLab(c);return`<div class="card" style="padding:14px"><button class="acc" aria-expanded="${!!o}" onclick="S.open['c:${c.id}']=!S.open['c:${c.id}'];render()"><span class="chead" style="width:100%"><span class="im" style="background-image:url('${cimg(c,ci)}')"></span><span><span class="mono sm" style="color:var(--red)">0${ci+1}</span><br><b>${esc(lab(c.name))}</b><br><span class="sm mut">${ds.length} discipline${ds.length>1?"s":""} · ${FEES(c)}</span></span><span class="row"><span class="pill ${k}">${t==="Ouverte"?"Inscriptions ouvertes":t}</span><b style="font-size:22px">${o?"−":"+"}</b></span></span></button>
+ ${o?`<div style="margin-top:12px;padding:0 6px">${ds.map((d,i)=>{const info=DESC[d.name]||[d.description||"",[]],fs=S.teachers.filter(x=>x.discipline_id===d.id);return`<div class="dcard"><span class="num">COURS ${String(i+1).padStart(2,"0")}</span><div><h3 style="margin:0 0 6px;font-size:22px;font-weight:500">${esc(d.name)}</h3><span class="mut">${esc(info[0])}</span><ul class="sm">${info[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="mono mut" style="font-size:10px;letter-spacing:.2em;margin-top:12px;text-transform:uppercase">Formateur${fs.length>1?"s":""}</div>${fs.length?fs.map(f=>`<span class="tchip">${av(pub(f.photo_path),f.full_name)}<span><b>${esc(f.full_name)}</b><small>${esc(f.bio||"")}</small></span></span>`).join(""):"<div class='sm mut' style='margin-top:6px'>À venir</div>"}</div></div>`}).join("")}${c.status==="ouverte"?`<button class="btn fill" style="margin:14px 0 6px" onclick="go('login')">S’inscrire à cette classe</button>`:""}</div>`:""}</div>`}).join("")}</div></section>`}
+function footHtml(){const wa=(S.set.whatsapp||"").replace(/\D/g,"");
+ return`<div class="fgrid"><div><a class="brand" href="#home" onclick="go('home');return false" style="margin-bottom:14px"><i></i><span><b>Heartist Academy</b><small>Goma · RDC</small></span></a><p class="sm" style="max-width:42ch;margin:0">La première académie dédiée aux métiers des industries créatives et du multimédia à Goma.</p></div>
+ <div><b>Explorer</b><a href="#courses" onclick="go('courses');return false">Les cours</a><a href="#master" onclick="go('master');return false">Masterclasses</a><a href="#about" onclick="go('about');return false">Qui sommes nous</a><a href="#login" onclick="go('login');return false">Se connecter</a></div>
+ <div><b>Contact</b>${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}<a href="${A6}" target="_blank" rel="noopener">A6 Studio Inc</a><a href="#legal" onclick="go('legal');return false">Confidentialité et conditions</a></div></div>
+ <div class="fbot"><span>© ${new Date().getFullYear()} HEARTIST ACADEMY</span><span>UN PROJET A6 STUDIO</span></div>`}
+let _io=null;
+function reveal(){window.__revPg=S.pg;const els=[...document.querySelectorAll(".rv:not(.in2)")];if(!els.length)return;
+ if(!("IntersectionObserver"in window)){els.forEach(e=>e.classList.add("in2"));return}
+ if(!_io)_io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in2");_io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+ els.forEach(e=>_io.observe(e))}
 
 boot();
 </script>
