@@ -108,7 +108,7 @@ th{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:11px;letter-
 .dx{font-family:"Instrument Sans","DM Sans",sans-serif;font-weight:600;line-height:1;letter-spacing:-.035em;font-size:clamp(2.4rem,5.6vw,5.2rem);margin:0 0 24px}.dx em{font-style:normal;color:var(--red)}
 .lead{max-width:56ch;color:var(--mut);font-size:clamp(15px,1.5vw,18px)}
 .ctas2{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
-.hstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;margin-top:clamp(10px,3vw,30px);border-top:1px solid var(--b2)}
+.hstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0;margin-top:clamp(10px,3vw,30px);border-top:1px solid var(--b2)}
 .hstats div{padding:18px 0 0}.hstats b{display:block;font:600 clamp(26px,3.4vw,42px)/1 "Instrument Sans",sans-serif;letter-spacing:-.03em}.hstats span{display:block;margin-top:6px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
 @media(max-width:860px){.hero2 .hin{grid-template-columns:1fr}.himg{aspect-ratio:16/11;order:-1}}
 /* bandeau défilant */
@@ -180,6 +180,29 @@ details.faq summary{cursor:pointer;font-size:16px;list-style:none;display:flex;j
 table th{background:transparent}
 @media print{.hero2:before{display:none}}
 @media(max-width:860px){.himg img{object-position:40% 18%}}
+
+/* Top projets */
+.pgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:30px}
+.pcard{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--b2);border-radius:22px;overflow:hidden;background:#fff;cursor:pointer;font:inherit;color:var(--ink);transition:transform .5s,box-shadow .4s,border-color .3s}
+.pcard:hover{transform:translateY(-4px);border-color:var(--red);box-shadow:0 26px 44px -26px rgba(221,51,60,.45)}
+.pcard .pim{display:block;aspect-ratio:4/3;background-size:cover;background-position:center;background-color:var(--b2);transition:transform 1s cubic-bezier(.2,.7,.2,1)}.pcard:hover .pim{transform:scale(1.04)}.pcard{isolation:isolate}
+.pcard .pim.empty{background:linear-gradient(135deg,#f1f2f5,#e3e5ea)}
+.pcard .pn{position:absolute;top:14px;right:14px;background:#fff;font:500 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;padding:6px 11px;border-radius:999px;box-shadow:0 6px 18px -6px rgba(0,0,0,.3)}
+.pcard .pb{display:block;padding:18px 20px 22px;background:#fff;position:relative}
+.pcard .pb small{display:block;font:500 11px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.pcard .pb b{display:block;font:600 clamp(18px,2vw,22px)/1.2 "Instrument Sans",sans-serif;letter-spacing:-.01em}
+.pcard .pb em{display:block;font-style:normal;color:var(--mut);font-size:14px;margin-top:6px}
+.gal{position:fixed;inset:0;z-index:50;background:rgba(15,16,20,.92);display:flex;align-items:center;justify-content:center;padding:clamp(12px,4vw,48px)}
+.gal figure{margin:0;max-width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px}
+.gal img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;border-radius:14px;align-self:center}
+.gal figcaption{color:#fff;display:flex;justify-content:space-between;gap:16px;font-size:14px}.gal figcaption span{font:500 12px "JetBrains Mono",monospace;opacity:.7}
+.gal button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:26px;cursor:pointer;line-height:1}.gal button:hover{background:var(--red)}
+.gx{top:16px;right:16px}.gp{left:14px;top:50%}.gn{right:14px;top:50%}
+.pthumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pth{position:relative;width:110px;height:84px;border-radius:12px;overflow:hidden;border:1px solid var(--b2)}.pth img{width:100%;height:100%;object-fit:cover;display:block}
+.pth span{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:3px 5px;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent);color:#fff}
+.pth span i{font:500 9px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;font-style:normal}.pth button{background:rgba(255,255,255,.9);border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:13px;line-height:1;color:var(--ink)}.pth button:hover{background:var(--red);color:#fff}
+.pform{max-width:560px}
 
 </style>
 </head>
@@ -322,7 +345,7 @@ function mcLinkSave(id){admRun(()=>sb.from("masterclasses").update({link:$("#l_"
 function adCl(){return S.classes.map(c=>`<div class="card"><b>${esc(c.name)}</b><div class="split"><div><label class="f">Statut</label><select id="s_${c.id}">${[["ouverte","Inscriptions ouvertes"],["fermee","Fermée (complet)"],["inactive","Inactive (bientôt)"]].map(([v,l])=>`<option value="${v}" ${c.status===v?"selected":""}>${l}</option>`).join("")}</select></div><div class="row"><div><label class="f">Frais ($)</label><input id="f_${c.id}" type="number" value="${c.fee_usd??""}" style="max-width:110px"></div><div><label class="f">Places</label><input id="c_${c.id}" type="number" value="${c.capacity}" style="max-width:110px"></div></div></div><button class="btn sq fill" style="margin-top:8px" onclick="clSave('${c.id}')">Enregistrer</button></div>`).join("")}
 function clSave(id){const f=$("#f_"+id).value;admRun(()=>sb.from("classes").update({status:$("#s_"+id).value,fee_usd:f===""?null:parseFloat(f),capacity:parseInt($("#c_"+id).value)||50}).eq("id",id),"Classe mise à jour.").then(loadPublic).then(render)}
 function adSite(){const A=S.adm;return`<div class="card"><h3>Numéro WhatsApp du bouton « Une question ? »</h3><input id="wa" value="${esc(S.set.whatsapp||"")}" placeholder="243…" style="max-width:260px"><button class="btn sq fill" style="margin-left:8px" onclick="waSave()">Enregistrer</button></div><div class="card"><h3>Top Projects</h3>${S.proj.map(p=>`<div class="row sp chk"><span><b>${esc(p.title)}</b> · <span class="sm mut">${esc(p.description||"")}</span></span><button class="btn sq" onclick="pjDel('${p.id}')">Supprimer</button></div>`).join("")}<div class="row" style="margin-top:10px"><input id="pt" placeholder="Titre" style="max-width:200px"><input id="pd" placeholder="Description" style="max-width:320px"><button class="btn sq fill" onclick="pjAdd()">Ajouter</button></div></div>`}
-function waSave(){admRun(()=>sb.from("app_settings").upsert({key:"whatsapp",value:$("#wa").value.replace(/\D/g,"")}),"Numéro enregistré.").then(loadPublic).then(render)}
+function waSave(){admRun(()=>sb.from("app_settings").upsert({key:"whatsapp",value:$("#wanum").value.replace(/\D/g,"")}),"Numéro enregistré.").then(loadPublic).then(render)}
 function pjAdd(){const t=$("#pt").value.trim();if(!t)return;admRun(()=>sb.from("site_projects").insert({title:t,description:$("#pd").value.trim(),position:S.proj.length+1}),"Projet ajouté.").then(loadPublic).then(render)}
 function pjDel(id){admRun(()=>sb.from("site_projects").delete().eq("id",id),"Supprimé.").then(loadPublic).then(render)}
 
@@ -613,7 +636,7 @@ function demoClient(){
  const noop=()=>({data:null,error:null});
  return{from:t=>new Q(t),rpc:(n,a)=>Promise.resolve((R[n]||noop)(a||{})),
   auth:{getSession:async()=>({data:{session:DEMO.session}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>{DEMO.session=null;return{error:null}},signInWithOAuth:async()=>({error:{message:"La connexion Google est désactivée en mode démo."}})},
-  storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:""}}),getPublicUrl:()=>({data:{publicUrl:""}}),upload:async()=>({error:null})})}}}
+  storage:{from:b=>({createSignedUrl:async()=>({data:{signedUrl:""}}),getPublicUrl:p=>({data:{publicUrl:(window.__DF||{})[b+"/"+p]||""}}),upload:async(p,blob)=>{(window.__DF=window.__DF||{})[b+"/"+p]=URL.createObjectURL(blob);return{error:null}},remove:async()=>({error:null})})}}}
 async function startDemo(){
  await loadPublic();demoSeed();sb=demoClient();DEMO.on=true;S.session=null;S.me=null;S.pg="demo";render()}
 async function demoAs(role){
@@ -638,17 +661,15 @@ function home(){
  <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
  <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div></div>
  <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct · Google Meet</span><span class="tag2">${cl.length||5} classes · ${nd||10} disciplines</span></div>
- <div class="hstats"><div><b>${cl.length||5}</b><span>Classes</span></div><div><b>${nd||10}</b><span>Disciplines</span></div><div><b>${cap}</b><span>Places par classe</span></div><div><b>Live</b><span>Cours sur Google Meet</span></div></div>
+ <div class="hstats">${[["500","Créatifs"],["30","Formateurs"],["10","Disciplines"],["5","Structures"],["150","Projets"],["50","Masterclasses"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}</div></div>
  </div></section>
  <div class="mq" aria-hidden="true"><div class="mq-track">${marq}${marq}</div></div>
  <section class="s0"><div class="in"><p class="eb ${rv()}"><b>01</b> Les classes</p><h2 class="${rv(1)}">5 classes, <em>un métier</em> à chaque fois.</h2><p class="lead ${rv(2)}">Chaque classe regroupe les disciplines les plus proches par leur nature, leurs outils et leurs débouchés professionnels.</p>
  <div class="cgrid">${cl.map((c,i)=>{const [t,k]=stLab(c),n=S.discs.filter(d=>d.class_id===c.id).length;return`<button class="ccard ${rv(i%4+1)}" onclick="S.open['c:${c.id}']=true;go('courses')"><span class="im" style="background-image:url('${cimg(c,i)}')"></span><span class="n">0${i+1}</span><span class="pill st ${k}">${t}</span><h3>${esc(lab(c.name))}</h3><small>${n} discipline${n>1?"s":""} · ${FEES(c)}</small><span class="go">Voir la classe</span></button>`}).join("")}</div></div></section>
  <section class="s1"><div class="in"><p class="eb ${rv()}"><b>02</b> Comment ça marche</p><h2 class="${rv(1)}">De l’inscription <em>au certificat.</em></h2>
  <div class="steps">${[["Inscription","Choisissez votre classe, envoyez votre photo et la preuve de paiement. L’équipe valide votre dossier."],["Cours en direct","Les cours se donnent en direct sur Google Meet, avec trois appels de présence à cocher à chaque séance."],["Devoirs et notes","Rendez vos devoirs par lien, recevez votre note sur 10 et les retours de votre formateur."],["Certificat","Quand tous les cours de votre classe sont validés, votre certificat est délivré et vérifiable en ligne."]].map(([t,p],i)=>`<div class="step ${rv(i+1)}"><span class="num">0${i+1}</span><h3>${t}</h3><p>${p}</p></div>`).join("")}</div></div></section>
- <section class="s0"><div class="in"><div class="studio"><div><p class="eb ${rv()}"><b>03</b> Le studio derrière l’académie</p><h2 class="${rv(1)}" style="margin:0">Apprenez sur de <em>vrais projets,</em> en studio.</h2></div><a class="btn ${rv(2)}" href="${A6}" target="_blank" rel="noopener">Découvrir A6 Studio →</a></div>
- <div class="show">${[["visual","Visual Arts"],["stage","Stage &amp; Env. Design"],["sonic","Sonic Arts"],["innovation","Innovation"]].map(([f,t],i)=>`<a class="${rv(i+1)}" href="#courses" onclick="go('courses');return false"><i style="background-image:url('img/${f}.jpg')"></i><span>${t}</span></a>`).join("")}</div></div></section>
- <section class="s1"><div class="in"><p class="eb ${rv()}"><b>04</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length?S.proj.map(p=>`<div class="proj ${rv()}"><i></i><p><b>${esc(p.title)}</b> · ${esc(p.description||"")}</p></div>`).join(""):`<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
- <section class="s0"><div class="in"><p class="eb ${rv()}"><b>05</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
+ <section class="s1"><div class="in"><p class="eb ${rv()}"><b>03</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length?`<div class="pgrid">${S.proj.map((p,i)=>pjCard(p,i)).join("")}</div>`:`<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
+ <section class="s0"><div class="in"><p class="eb ${rv()}"><b>04</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
  <div class="why2">${[["ACADEMY","Formation et développement des talents créatifs"],["STUDIOS","Production de projets professionnels réels"],["LABS","Recherche, expérimentation et innovation"],["EVENTS","Conférences, expositions et rencontres"]].map(([a,b],i)=>`<div class="${rv(i+1)}"><b>0${i+1} · ${a}</b><span>${b}</span></div>`).join("")}</div></div></section>
  <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`}
 function courses(){
@@ -680,6 +701,36 @@ function about(){return`<section class="s1"><div class="in"><p class="eb"><b>●
  <p class="eb" style="margin-top:56px"><b>02</b> L’écosystème</p><div class="why2">${[["ACADEMY","Formation des talents"],["STUDIOS","Production réelle"],["LABS","Recherche et innovation"],["EVENTS","Rencontres et expositions"],["COMMUNITY","Le réseau des diplômés"]].map(([a,b],i)=>`<div><b>0${i+1} · ${a}</b><span>${b}</span></div>`).join("")}</div>
  <p class="eb" style="margin-top:56px"><b>03</b> Questions fréquentes</p>${FAQ.map(([q,a])=>`<details class="card faq"><summary><b>${q}</b></summary><p class="mut" style="margin:12px 0 0">${a}</p></details>`).join("")}
  <p class="eb" style="margin-top:56px"><b>04</b> Vérifier un certificat</p><div class="card row"><input id="vc" placeholder="HA-2026-0001" style="max-width:260px" aria-label="Numéro du certificat"><button class="btn fill" onclick="verif()">Vérifier</button><span class="sm">${esc(S.vr)}</span></div><p class="sm mut" style="margin-top:30px">Contact : artistes.a6studios@gmail.com · Goma, RDC</p></div></section>`}
+
+/* ===================== Top projets : galerie + admin ===================== */
+const spub=p=>p?sb.storage.from("site").getPublicUrl(p).data.publicUrl:"";
+const pimgs=p=>(p.images&&p.images.length?p.images:(p.image_path?[p.image_path]:[]));
+function pjCard(p,i){const im=pimgs(p);return`<button class="pcard ${rv(i%3+1)}" onclick="pjOpen('${p.id}',0)" aria-label="Voir le projet ${esc(p.title)}">${im.length?`<span class="pim" style="background-image:url('${esc(spub(im[0]))}')"></span>`:`<span class="pim empty"></span>`}${im.length>1?`<span class="pn">${im.length} photos</span>`:""}<span class="pb">${p.category?`<small>${esc(p.category)}</small>`:""}<b>${esc(p.title)}</b>${p.description?`<em>${esc(p.description)}</em>`:""}</span></button>`}
+let GAL=null;
+function pjOpen(id,i){const p=S.proj.find(x=>x.id===id);if(!p)return;const im=pimgs(p);if(!im.length)return;GAL={id,i,n:im.length};pjDraw()}
+function pjDraw(){let el=document.getElementById("gal");if(!el){el=document.createElement("div");el.id="gal";el.className="gal";el.onclick=e=>{if(e.target===el)pjClose()};document.body.appendChild(el)}
+ const p=S.proj.find(x=>x.id===GAL.id),im=pimgs(p);el.innerHTML=`<button class="gx" onclick="pjClose()" aria-label="Fermer">×</button>${im.length>1?`<button class="gp" onclick="pjNav(-1)" aria-label="Précédente">‹</button><button class="gn" onclick="pjNav(1)" aria-label="Suivante">›</button>`:""}<figure><img src="${esc(spub(im[GAL.i]))}" alt="${esc(p.title)}"><figcaption><b>${esc(p.title)}</b>${p.category?` · ${esc(p.category)}`:""}<span>${GAL.i+1} / ${im.length}</span></figcaption></figure>`}
+function pjNav(d){if(!GAL)return;GAL.i=(GAL.i+d+GAL.n)%GAL.n;pjDraw()}
+function pjClose(){GAL=null;const e=document.getElementById("gal");if(e)e.remove()}
+document.addEventListener("keydown",e=>{if(!GAL)return;if(e.key==="Escape")pjClose();if(e.key==="ArrowRight")pjNav(1);if(e.key==="ArrowLeft")pjNav(-1)});
+async function pjUpload(files,have){const out=[],room=12-have;if(files.length>room)toast(`Maximum 12 images par projet : ${room} ajoutée(s).`);
+ for(const f of [...files].slice(0,Math.max(0,room))){const b=await compress(f,1600,.8),path=`projects/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.jpg`;await up("site",path,b);out.push(path)}return out}
+function adSite(){return`<div class="card"><h3>Numéro WhatsApp du bouton « Une question ? »</h3><input id="wanum" value="${esc(S.set.whatsapp||"")}" placeholder="243…" style="max-width:260px"><button class="btn sq fill" style="margin-left:8px" onclick="waSave()">Enregistrer</button></div>
+<div class="card"><h3>Top projets</h3><p class="sm mut">Ils apparaissent sur la page d’accueil. La première image est la couverture ; cliquer sur un projet ouvre toutes ses photos.</p>
+<div class="pform"><label class="f">Titre</label><input id="pt" placeholder="Ex. Court métrage « Kivu »"><label class="f">Catégorie (facultatif)</label><input id="pc" placeholder="Ex. Film · Cinematic Arts"><label class="f">Description</label><textarea id="pd" rows="2" placeholder="Une ou deux phrases"></textarea><label class="f">Images du projet (jusqu’à 12)</label><input id="pimg" type="file" accept="image/*" multiple><div class="row" style="margin-top:12px"><button class="btn sq fill" id="pbtn" onclick="pjAdd()">Publier le projet</button></div></div></div>
+${S.proj.map((p,i)=>{const im=pimgs(p);return`<div class="card"><div class="row sp"><b>${i+1}. ${esc(p.title)}</b><span class="row"><button class="btn sq" ${i?"":"disabled"} onclick="pjMove('${p.id}',-1)" aria-label="Monter">↑</button><button class="btn sq" ${i<S.proj.length-1?"":"disabled"} onclick="pjMove('${p.id}',1)" aria-label="Descendre">↓</button><button class="btn sq" onclick="pjDel('${p.id}')">Supprimer</button></span></div>
+<div class="pthumbs">${im.map((x,k)=>`<div class="pth"><img src="${esc(spub(x))}" alt=""><span>${k?`<button title="Mettre en couverture" onclick="pjCover('${p.id}',${k})">★</button>`:"<i>Couverture</i>"}<button title="Retirer l’image" onclick="pjImgDel('${p.id}',${k})">×</button></span></div>`).join("")||'<p class="sm mut">Aucune image.</p>'}</div>
+<div class="row" style="margin-top:8px"><label class="btn sq" style="cursor:pointer">+ Ajouter des images<input type="file" accept="image/*" multiple hidden onchange="pjImgAdd('${p.id}',this)"></label></div>
+<div class="split" style="margin-top:8px"><div><label class="f">Titre</label><input id="et${p.id}" value="${esc(p.title)}"></div><div><label class="f">Catégorie</label><input id="ec${p.id}" value="${esc(p.category||"")}"></div></div><label class="f">Description</label><textarea id="ed${p.id}" rows="2">${esc(p.description||"")}</textarea><div class="row" style="margin-top:8px"><button class="btn sq fill" onclick="pjSave('${p.id}')">Enregistrer les textes</button></div></div>`}).join("")}`}
+async function pjAdd(){const t=$("#pt").value.trim();if(!t){toast("Donnez un titre au projet.");return}const files=$("#pimg").files,btn=$("#pbtn");btn.disabled=true;btn.textContent="Envoi des images…";
+ try{const imgs=await pjUpload(files,0),{error}=await sb.from("site_projects").insert({title:t,category:$("#pc").value.trim()||null,description:$("#pd").value.trim(),images:imgs,image_path:imgs[0]||null,position:S.proj.length+1});if(error)throw error;toast("Projet publié.");await loadPublic();await loadAdmin();render()}catch(e){toast(e.message||"Erreur");btn.disabled=false;btn.textContent="Publier le projet"}}
+async function pjSet(id,patch,ok){const q=Object.assign({},patch);if(q.images)q.image_path=q.images[0]||null;try{const {error}=await sb.from("site_projects").update(q).eq("id",id);if(error)throw error;if(ok)toast(ok);await loadPublic();await loadAdmin();render()}catch(e){toast(e.message||"Erreur")}}
+async function pjImgAdd(id,inp){const p=S.proj.find(x=>x.id===id),cur=pimgs(p);if(!inp.files.length)return;toast("Envoi des images…");try{const n=await pjUpload(inp.files,cur.length);await pjSet(id,{images:cur.concat(n)},"Images ajoutées.")}catch(e){toast(e.message||"Erreur")}}
+function pjImgDel(id,k){const p=S.proj.find(x=>x.id===id),cur=pimgs(p).slice(),[g]=cur.splice(k,1);pjSet(id,{images:cur},"Image retirée.");try{sb.storage.from("site").remove([g])}catch(e){}}
+function pjCover(id,k){const p=S.proj.find(x=>x.id===id),cur=pimgs(p).slice(),[g]=cur.splice(k,1);cur.unshift(g);pjSet(id,{images:cur},"Couverture changée.")}
+function pjSave(id){pjSet(id,{title:$("#et"+id).value.trim()||"Sans titre",category:$("#ec"+id).value.trim()||null,description:$("#ed"+id).value.trim()},"Enregistré.")}
+async function pjMove(id,d){const i=S.proj.findIndex(x=>x.id===id),j=i+d;if(j<0||j>=S.proj.length)return;const a=S.proj[i],b=S.proj[j];try{await sb.from("site_projects").update({position:b.position}).eq("id",a.id);await sb.from("site_projects").update({position:a.position}).eq("id",b.id);await loadPublic();await loadAdmin();render()}catch(e){toast(e.message||"Erreur")}}
+function pjDel(id){const p=S.proj.find(x=>x.id===id),im=p?pimgs(p):[];if(!confirm("Supprimer ce projet et ses images ?"))return;admRun(()=>sb.from("site_projects").delete().eq("id",id),"Projet supprimé.").then(()=>{if(im.length)try{sb.storage.from("site").remove(im)}catch(e){}}).then(loadPublic).then(render)}
 
 boot();
 </script>
