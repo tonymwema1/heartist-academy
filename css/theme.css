@@ -2125,3 +2125,21 @@ button.tcard{display:block;width:100%;text-align:left;font:inherit;color:inherit
 .tbox .tx:hover{border-color:var(--red);color:var(--red)}
 @media(max-width:640px){.tbox{grid-template-columns:1fr}.tmph{min-height:0;aspect-ratio:1/.8}.tmbd{padding:24px 22px}}
 .tmbd .tcl{font:500 10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+
+/* Certificat (modèle SVG) */
+.certov{align-items:center;justify-content:center;overflow:auto;padding:16px}
+.certbox{background:#fff;border-radius:14px;padding:12px;max-width:min(1100px,96vw);width:100%;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+.certsvg svg{display:block;width:100%;height:auto}
+.certbtn{margin-top:12px}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{background:#fff!important}
+  body *{visibility:hidden}
+  .certbox,.certbox *{visibility:visible}
+  .certbtn{display:none!important}
+  .certov{position:static!important;background:none!important;padding:0!important;overflow:visible!important}
+  .certbox{position:fixed;left:0;top:0;width:297mm;max-width:none;padding:0;border-radius:0;box-shadow:none}
+  .certsvg svg{width:297mm;height:210mm}
+}
+.dzone{border-color:rgba(221,51,60,.4)}
+.wav{object-fit:cover}
