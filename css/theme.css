@@ -2010,3 +2010,43 @@ table th {
 .cgrid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
 .ccard .cpan h3 { overflow-wrap: anywhere; }
 @media (max-width: 700px) { .cgrid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+/* ===== 5 cartes sur une ligne (accueil) ===== */
+.cgrid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.cgrid .ccard { padding: 8px; border-radius: 26px; }
+.cgrid .ccard .im { inset: 8px; border-radius: 19px; }
+.cgrid .cpan { padding: 14px 13px 13px; border-radius: 20px; }
+.cgrid .ccard .cpan h3 { font-size: clamp(13px, 1.45vw, 18px); margin-bottom: 10px; }
+.cgrid .cn { font-size: 10.5px; gap: 6px; }
+.cgrid .cn i { width: 7px; height: 7px; }
+.cgrid .cst { padding: 7px 14px; font-size: 10.5px; }
+.cgrid .crow { gap: 8px; }
+@media (max-width: 980px) { .cgrid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { .cgrid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+/* ===== Explorer les cours : cartes horizontales ===== */
+.hlist { display: grid; gap: 18px; margin-top: 34px; }
+.ccard.hcard { aspect-ratio: auto; height: clamp(190px, 22vw, 250px); width: 100%; padding: 10px; border-radius: 32px; }
+.hcard .im { inset: 10px; border-radius: 23px; background-position: center 30%; }
+.hcard .cpan { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 18px 26px; border-radius: 24px; }
+.ccard.hcard .cpan h3 { margin: 0; font-size: clamp(18px, 2.4vw, 30px); }
+.hcard .crow { gap: 18px; }
+.hcard .cn { font-size: 12px; }
+.hcard .cst { padding: 9px 20px; font-size: 12px; }
+@media (max-width: 600px) { .ccard.hcard { height: 200px; padding: 7px; border-radius: 22px; } .hcard .im { inset: 7px; border-radius: 16px; } .hcard .cpan { padding: 12px 14px; border-radius: 16px; } .ccard.hcard .cpan h3 { font-size: 16px; } }
+
+/* ===== Écosystème (Qui sommes nous) ===== */
+.ecogrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 30px; }
+.eco { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 28px 24px 26px; background: #fff; border: 1px solid var(--b2); border-radius: 22px; box-shadow: 0 1px 2px rgba(20, 22, 30, .04); transition: transform .3s, border-color .3s, box-shadow .3s; }
+.eco:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 22px 36px -24px rgba(221, 51, 60, .5); }
+.eco .en { font: 500 12px "JetBrains Mono", monospace; color: var(--red); letter-spacing: .14em; }
+.eco b { font: 400 clamp(24px, 2.6vw, 32px) / 1.05 "Archivo Black", "Instrument Sans", sans-serif; letter-spacing: .005em; color: var(--ink); }
+.eco span:last-child { color: var(--mut); font-size: 15px; line-height: 1.4; }
+
+/* ===== FAQ : un seul bloc ===== */
+.faqbox { padding: 6px 26px; margin-top: 22px; }
+.faqbox details.faq { border: 0; border-bottom: 1px solid var(--b2); border-radius: 0; background: none; box-shadow: none; padding: 18px 0; margin: 0; }
+.faqbox details.faq:last-child { border-bottom: 0; }
+.ecogrid { gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.ecogrid .eco { margin: 0; min-width: 0; border-right: 1px solid var(--b2); border-bottom: 1px solid var(--b2); }
+.eco b { font-size: clamp(19px, 1.85vw, 26px); overflow-wrap: anywhere; }
