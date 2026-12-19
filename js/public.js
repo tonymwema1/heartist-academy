@@ -244,21 +244,50 @@ function about() {
 function teamList() {
   const by = {};
   S.teachers.forEach((t) => {
-    const x = (by[t.id] = by[t.id] || { ...t, ds: [] });
+    const x = (by[t.id] = by[t.id] || { ...t, ds: [], cl: [] });
     const d = S.discs.find((d) => d.id === t.discipline_id);
     if (d && !x.ds.includes(d.name)) x.ds.push(d.name);
+    const c = d && S.classes.find((c) => c.id === d.class_id);
+    if (c && !x.cl.includes(c.name)) x.cl.push(c.name);
   });
   return Object.values(by);
+}
+function tmPhoto(t, big) {
+  return t.photo_path
+    ? `<img src="${esc(pub(t.photo_path))}" alt="${esc(t.full_name)}"${big ? "" : ' loading="lazy"'}>`
+    : `<span>${esc(ini(t.full_name))}</span>`;
 }
 function teamHtml(n, cls) {
   const T = teamList();
   if (!T.length) return "";
-  return `<section class="${cls}"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Les formateurs</p><h2 class="${rv(1)}">Des praticiens, <em>pas des théoriciens.</em></h2><p class="lead ${rv(2)}">Chaque cours est donné par un professionnel du métier, en direct.</p>
+  return `<section class="${cls}"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Les formateurs</p><h2 class="${rv(1)}">Des praticiens, <em>pas des théoriciens.</em></h2><p class="lead ${rv(2)}">Chaque cours est donné par un professionnel du métier, en direct. Cliquez sur un profil pour le découvrir.</p>
   <div class="tgrid">${T.map(
     (t, i) =>
-      `<article class="tcard ${rv((i % 4) + 1)}"><div class="tph">${t.photo_path ? `<img src="${esc(pub(t.photo_path))}" alt="${esc(t.full_name)}" loading="lazy">` : `<span>${esc(ini(t.full_name))}</span>`}</div><h3>${esc(t.full_name)}</h3><div class="tds">${t.ds.map((d) => `<span>${esc(d)}</span>`).join("")}</div>${t.bio ? `<p>${esc(t.bio)}</p>` : ""}</article>`,
+      `<button class="tcard ${rv((i % 4) + 1)}" onclick="tmOpen('${esc(t.id)}')" aria-label="Voir le profil de ${esc(t.full_name)}"><div class="tph">${tmPhoto(t)}</div><h3>${esc(t.full_name)}</h3><div class="tcl">Formateur${t.cl.length ? " en " + t.cl.map((c) => esc(lab(c))).join(" · ") : ""}</div></button>`,
   ).join("")}</div></div></section>`;
 }
+function tmOpen(id) {
+  const t = teamList().find((x) => x.id === id);
+  if (!t) return;
+  tmClose();
+  const el = document.createElement("div");
+  el.id = "tmod";
+  el.className = "tmod";
+  el.onclick = (e) => {
+    if (e.target === el) tmClose();
+  };
+  el.innerHTML = `<div class="tbox" role="dialog" aria-label="${esc(t.full_name)}"><button class="tx" onclick="tmClose()" aria-label="Fermer">×</button><div class="tmph">${tmPhoto(t, 1)}</div><div class="tmbd"><div class="tcl">Formateur${t.cl.length ? " en " + t.cl.map((c) => esc(lab(c))).join(" · ") : ""}</div><h3>${esc(t.full_name)}</h3>${t.ds.length ? `<div class="tmk">Cours enseignés</div><div class="tds">${t.ds.map((d) => `<span>${esc(d)}</span>`).join("")}</div>` : ""}${t.bio ? `<div class="tmk">À propos</div><p>${esc(t.bio).replace(/\n/g, "<br>")}</p>` : ""}${t.cl.length ? `<button class="btn fill" onclick="tmClose();goClass('${esc(cslug(S.classes.find((c) => c.name === t.cl[0])))}')">Voir la classe</button>` : ""}</div></div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = "hidden";
+}
+function tmClose() {
+  const e = document.getElementById("tmod");
+  if (e) e.remove();
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") tmClose();
+});
 function temoHtml(n, cls) {
   if (!S.testi.length) return "";
   return `<section class="${cls}"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Témoignages</p><h2 class="${rv(1)}">Ils en <em>parlent.</em></h2>
