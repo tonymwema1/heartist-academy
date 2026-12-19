@@ -5,7 +5,7 @@
 <title>Heartist Academy</title>
 <meta name="description" content="Heartist Academy, académie des industries créatives à Goma, RDC.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200;400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://kxonxfsswmeafhpuoylg.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200;400;700;900&display=swap" rel="stylesheet">
 <style>
 
 :root{--b0:#000;--b1:#2a2a2a;--b2:#3d3d3d;--ink:#fff;--mut:#b5b5b5;--red:#ff1414;--ghost:#5a5a5a;--band:#fff;--bandink:#333;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -96,7 +96,7 @@ const fd=d=>new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"long",y
 /* ---------- données ---------- */
 async function loadPublic(){
  const [c,d,t,m,p,s]=await Promise.all([sb.from("classes").select("*").order("position"),sb.from("disciplines").select("*").order("position"),sb.from("public_teachers").select("*"),sb.from("masterclasses").select("id,title,speaker,starts_at").order("starts_at"),sb.from("site_projects").select("*").order("position"),sb.from("app_settings").select("*")]);
- S.classes=c.data||[];S.discs=d.data||[];S.teachers=t.data||[];S.mcs=m.data||[];S.proj=p.data||[];S.set=Object.fromEntries((s.data||[]).map(x=>[x.key,x.value]));S.loaded=true}
+ S.classes=c.data||[];S.discs=d.data||[];S.teachers=t.data||[];S.mcs=m.data||[];S.proj=p.data||[];S.set=Object.fromEntries((s.data||[]).map(x=>[x.key,x.value]));S.loaded=true;try{localStorage.setItem("hapub",JSON.stringify({c:S.classes,d:S.discs,t:S.teachers,m:S.mcs,p:S.proj,s:S.set}))}catch(e){}}
 async function loadMe(){
  const {data:{session}}=await sb.auth.getSession();S.session=session;if(session&&session.provider_token){try{sessionStorage.setItem("gtok",JSON.stringify({t:session.provider_token,e:Date.now()+3300000}))}catch(e){}}S.me=null;S.enr=null;
  if(!session)return;
@@ -216,8 +216,9 @@ function render(){
  if(id){const e=document.getElementById(id);if(e&&e!==act){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}}
 async function boot(){
  const fromOAuth=location.search.includes("code=")||location.hash.includes("access_token");const h=location.hash.replace("#","");if(["home","courses","master","about","legal","login","dash"].includes(h))S.pg=h;
+ try{const q=JSON.parse(localStorage.getItem("hapub")||"null");if(q){S.classes=q.c;S.discs=q.d;S.teachers=q.t;S.mcs=q.m;S.proj=q.p;S.set=q.s;S.loaded=true}}catch(e){}
  render();
- await loadPublic();await loadMe();
+ await Promise.all([loadPublic(),loadMe()]);
  if(S.session&&(h===""||h==="login"||fromOAuth))S.pg="dash";
  render();
  if(S.me?.role==="admin")loadAdmin();
