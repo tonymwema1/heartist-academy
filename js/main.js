@@ -17,6 +17,9 @@ function render() {
     (logged
       ? `<a href="#dash" class="r ${S.pg === "dash" ? "on" : ""}" onclick="go('dash');return false">Mon espace</a><a href="#" onclick="logout();return false">Se déconnecter</a>`
       : `<a href="#login" class="r ${S.pg === "login" ? "on" : ""}" onclick="go('login');return false">Se connecter</a>`);
+  const dk = document.documentElement.dataset.theme === "dark";
+  $("#nav").innerHTML +=
+    `<button class="tbtn" onclick="toggleTheme()" aria-label="${dk ? "Passer au thème clair" : "Passer au thème sombre"}" title="${dk ? "Thème clair" : "Thème sombre"}">${dk ? "☀" : "☾"}</button>`;
   $("#nav").className = S.menu ? "open" : "";
   $("#burger").setAttribute("aria-expanded", S.menu);
   const act = document.activeElement,

@@ -245,7 +245,7 @@ function temoHtml(n, cls) {
   <div class="qgrid">${S.testi
     .map(
       (q, i) =>
-        `<figure class="qcard ${rv((i % 3) + 1)}"><blockquote>${esc(q.quote)}</blockquote><figcaption>${`<span class="av">${esc(ini(q.name))}</span>`}<span><b>${esc(q.name)}</b><small>${esc(q.role || "")}</small></span></figcaption></figure>`,
+        `<figure class="qcard ${rv((i % 3) + 1)}"><blockquote>${esc(q.quote)}</blockquote><figcaption>${q.photo_path ? `<img src="${esc(spub(q.photo_path))}" alt="" loading="lazy">` : `<span class="av">${esc(ini(q.name))}</span>`}<span><b>${esc(q.name)}</b><small>${esc(q.role || "")}</small></span></figcaption></figure>`,
     )
     .join("")}</div></div></section>`;
 }
@@ -288,10 +288,11 @@ function classePg() {
   <section class="s1"><div class="in"><p class="eb"><b>●</b> Certificat</p><h2>Comment <em>valider</em> un cours ?</h2>
    <div class="steps"><div class="step"><span class="num">01</span><h3>Présence ≥ ${pr} %</h3><p>Trois appels par séance à cocher. Une absence justifiée compte comme présence.</p></div><div class="step"><span class="num">02</span><h3>Devoirs rendus</h3><p>Tous les devoirs, par lien. Un retard fait perdre des points sur la note.</p></div><div class="step"><span class="num">03</span><h3>Moyenne ≥ ${av2} / 10</h3><p>Le projet final compte plus que les autres devoirs.</p></div><div class="step"><span class="num">04</span><h3>Certificat</h3><p>Quand tous les cours de la classe sont validés. Pas de replay : on suit en direct.</p></div></div>
    <div class="ctas2" style="margin-top:34px">${cta}<button class="btn" onclick="go('about')">Questions fréquentes</button></div></div></section>
-  <section class="s0"><div class="in"><p class="eb"><b>●</b> À découvrir aussi</p><h2>Les autres <em>classes.</em></h2><div class="cgrid">${others
+  <section class="s0"><div class="in"><p class="eb"><b>●</b> À découvrir aussi</p><h2>Les autres <em>classes.</em></h2><div class="cgrid c${others.length}">${others
     .map((o, i) => {
       const [t2, k2] = stLab(o);
-      return `<button class="ccard" onclick="goClass('${cslug(o)}')"><span class="im" style="background-image:url('${cimg(o, i)}')"></span><span class="pill st ${k2}">${t2}</span><h3>${esc(lab(o.name))}</h3><span class="go">Voir la classe</span></button>`;
+      const n2 = S.discs.filter((d) => d.class_id === o.id).length;
+      return `<button class="ccard" onclick="goClass('${cslug(o)}')"><span class="im" style="background-image:url('${cimg(o, i)}')"></span><span class="cpan"><h3>${esc(lab(o.name))}</h3><span class="crow"><span class="cn"><i></i>${n2} cours</span><span class="cst ${k2}">${t2}</span></span></span></button>`;
     })
     .join("")}</div></div></section>`;
 }

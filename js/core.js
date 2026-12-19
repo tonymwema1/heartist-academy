@@ -224,3 +224,18 @@ function welcomeHd(kicker, sub, stats) {
 function emptyBox(icon, titre, texte) {
   return `<div class="empty"><span>${icon}</span><b>${titre}</b><p>${texte}</p></div>`;
 }
+
+/* ---------- Thème clair / sombre (mémorisé dans le navigateur) ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = t === "dark" ? "#0d0e11" : "#ffffff";
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(t);
+  try {
+    localStorage.setItem("hatheme", t);
+  } catch (e) {}
+  render();
+}

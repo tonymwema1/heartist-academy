@@ -85,13 +85,13 @@ ${S.proj
 /* ---------- Témoignages (admin) ---------- */
 function adTesti() {
   return `<div class="card"><h3>Témoignages</h3><p class="sm mut">Ils apparaissent sur la page d’accueil dès qu’il y en a au moins un. Supprimez l’exemple quand vous avez de vrais témoignages.</p>
-<div class="split"><div><label class="f">Nom</label><input id="tn" placeholder="Ex. Aline M."><label class="f">Rôle (facultatif)</label><input id="tr" placeholder="Ex. Apprenante · Visual Arts"></div><div><label class="f">Témoignage</label><textarea id="tq" rows="4" placeholder="Une ou deux phrases"></textarea></div></div>
+<div class="split"><div><label class="f">Nom</label><input id="tn" placeholder="Ex. Aline M."><label class="f">Rôle (facultatif)</label><input id="tr" placeholder="Ex. Apprenante · Visual Arts"><label class="f">Photo de profil (facultatif)</label><input id="tph" type="file" accept="image/*"></div><div><label class="f">Témoignage</label><textarea id="tq" rows="4" placeholder="Une ou deux phrases"></textarea></div></div>
 <button class="btn sq fill" style="margin-top:8px" onclick="tsAdd()">Publier le témoignage</button></div>
 ${S.testi
   .map(
     (t, i) =>
       `<div class="card"><div class="row sp"><b>${i + 1}. ${esc(t.name)}</b><span class="row"><button class="btn sq" ${i ? "" : "disabled"} onclick="tsMove('${t.id}',-1)" aria-label="Monter">↑</button><button class="btn sq" ${i < S.testi.length - 1 ? "" : "disabled"} onclick="tsMove('${t.id}',1)" aria-label="Descendre">↓</button><button class="btn sq" onclick="tsDel('${t.id}')">Supprimer</button></span></div>
-<div class="split" style="margin-top:8px"><div><label class="f">Nom</label><input id="tn${t.id}" value="${esc(t.name)}"><label class="f">Rôle</label><input id="tr${t.id}" value="${esc(t.role || "")}"></div><div><label class="f">Témoignage</label><textarea id="tq${t.id}" rows="4">${esc(t.quote)}</textarea></div></div>
+<div class="split" style="margin-top:8px"><div><label class="f">Nom</label><input id="tn${t.id}" value="${esc(t.name)}"><label class="f">Rôle</label><input id="tr${t.id}" value="${esc(t.role || "")}"><label class="f">Photo de profil</label><div class="row">${t.photo_path ? `<img class="tphoto" src="${esc(spub(t.photo_path))}" alt="">` : ""}<label class="btn sq" style="cursor:pointer">${t.photo_path ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/*" hidden onchange="tsPhoto('${t.id}',this)"></label>${t.photo_path ? `<button class="btn sq" onclick="tsPhotoDel('${t.id}')">Retirer</button>` : ""}</div></div><div><label class="f">Témoignage</label><textarea id="tq${t.id}" rows="4">${esc(t.quote)}</textarea></div></div>
 <button class="btn sq" style="margin-top:8px" onclick="tsSave('${t.id}')">Enregistrer</button></div>`,
   )
   .join("")}`;
@@ -105,9 +105,19 @@ async function tsAdd() {
   const n = $("#tn").value.trim(),
     q = $("#tq").value.trim();
   if (!n || !q) return toast("Nom et témoignage sont obligatoires.");
+  const f = $("#tph").files[0];
+  let photo = null;
+  if (f)
+    try {
+      photo = `testimonials/${crypto.randomUUID ? crypto.randomUUID() : Date.now()}.jpg`;
+      await up("site", photo, await compress(f, 400, 0.85));
+    } catch (e) {
+      return toast(e.message || "Erreur d’envoi de la photo");
+    }
   await admRun(
     () =>
       sb.from("site_testimonials").insert({
+        photo_path: photo,
         name: n,
         role: $("#tr").value.trim() || null,
         quote: q,
@@ -129,6 +139,38 @@ async function tsSave(id) {
         .eq("id", id),
     "Témoignage enregistré.",
   );
+  tsRefresh();
+}
+async function tsPhoto(id, inp) {
+  const f = inp.files[0];
+  if (!f) return;
+  const t = S.testi.find((x) => x.id === id),
+    path = `testimonials/${crypto.randomUUID ? crypto.randomUUID() : Date.now()}.jpg`;
+  try {
+    await up("site", path, await compress(f, 400, 0.85));
+  } catch (e) {
+    return toast(e.message || "Erreur d’envoi de la photo");
+  }
+  await admRun(
+    () => sb.from("site_testimonials").update({ photo_path: path }).eq("id", id),
+    "Photo enregistrée.",
+  );
+  if (t && t.photo_path)
+    try {
+      sb.storage.from("site").remove([t.photo_path]);
+    } catch (e) {}
+  tsRefresh();
+}
+async function tsPhotoDel(id) {
+  const t = S.testi.find((x) => x.id === id);
+  await admRun(
+    () => sb.from("site_testimonials").update({ photo_path: null }).eq("id", id),
+    "Photo retirée.",
+  );
+  if (t && t.photo_path)
+    try {
+      sb.storage.from("site").remove([t.photo_path]);
+    } catch (e) {}
   tsRefresh();
 }
 async function tsMove(id, d) {
