@@ -175,9 +175,18 @@ async function login() {
   if (error) toast(error.message);
 }
 async function logout() {
-  await sb.auth.signOut();
   resetAll();
   go("home");
+  try {
+    await Promise.race([sb.auth.signOut(), new Promise((r) => setTimeout(r, 2500))]);
+  } catch (e) {}
+  try {
+    Object.keys(localStorage)
+      .filter((k) => /^sb-.*-auth-token/.test(k))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch (e) {}
+  resetAll();
+  render();
 }
 function resetAll() {
   S.session = null;

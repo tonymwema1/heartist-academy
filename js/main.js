@@ -99,8 +99,9 @@ async function boot() {
   if (S.session && (h === "" || h === "login" || fromOAuth)) S.pg = "dash";
   render();
   if (S.me?.role === "admin") loadAdmin();
-  sb.auth.onAuthStateChange(async (ev) => {
-    if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") {
+  sb.auth.onAuthStateChange((ev) => {
+    if (ev !== "SIGNED_IN" && ev !== "SIGNED_OUT") return;
+    setTimeout(async () => {
       const was = S.me?.id;
       await loadMe();
       if (S.me?.id !== was) {
@@ -111,7 +112,7 @@ async function boot() {
       }
       if (S.me?.role === "admin" && !S.adm.ready) loadAdmin();
       render();
-    }
+    }, 0);
   });
 }
 
