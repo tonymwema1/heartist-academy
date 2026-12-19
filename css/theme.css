@@ -2085,10 +2085,13 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3d47; }
 html[data-theme="dark"] .pill.hot { background: rgba(232, 54, 63, 0.16); }
 html[data-theme="dark"] .pill.ok { background: rgba(18, 160, 92, 0.16); }
 html[data-theme="dark"] .pcard .pim.empty { background: linear-gradient(135deg, #1d1f25, #272a32); }
-html[data-theme="dark"] .plogos img { filter: invert(1) brightness(1.15); }
+html[data-theme="dark"] .plogos img:not(.keep) { filter: invert(1) brightness(1.15); }
 html[data-theme="dark"] .ccard { border-color: #8f2e34; }
 html[data-theme="dark"] .hero2 .himg { box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8); }
 html[data-theme="dark"] .lgrid, html[data-theme="dark"] .facts { box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8); }
 html[data-theme="dark"] .btn:not(.fill):hover { background: var(--b2); }
 html[data-theme="dark"] .modal { background: rgba(0, 0, 0, 0.7); }
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: var(--b1); color: var(--ink); border-color: var(--ghost); }
+
+/* Écosystème : titres simples, rouges, plus petits */
+.eco b { font: 500 clamp(17px, 1.6vw, 21px) / 1.15 "Instrument Sans", "DM Sans", sans-serif; letter-spacing: 0; color: var(--red); }
