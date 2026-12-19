@@ -23,15 +23,20 @@ function legal() {
   return `<section class="s1"><div class="in"><h2>Confidentialité et <em>conditions</em></h2><p class="sm mut">Projet de texte à faire valider avant publication.</p><div class="card"><h3>Données collectées</h3><p class="sm mut">Nom, email, numéro WhatsApp, photo de profil et, pour les apprenants, la photo de la preuve de paiement.</p><h3>Utilisation</h3><p class="sm mut">Gérer les inscriptions, les cours, les présences, les notes et la délivrance des certificats. Les données ne sont pas vendues.</p><h3>Accès</h3><p class="sm mut">Seuls l’administration et les formateurs concernés voient les données d’un apprenant. Un apprenant ne voit que les siennes.</p><h3>Vos droits</h3><p class="sm mut">Vous pouvez demander la correction ou la suppression de vos données à artistes.a6studios@gmail.com.</p><h3>Conditions</h3><p class="sm mut">L’accès aux cours est ouvert après validation du paiement. Les séances ne sont pas enregistrées. Un cours est validé selon les conditions publiées par l’académie.</p></div></div></section>`;
 }
 function loginPg() {
-  return `<section class="s1"><div class="in"><div class="card" style="max-width:420px;margin:auto"><h2>Commence <em>ici</em></h2><p class="sm mut">Aucun mot de passe à retenir : vous vous connectez avec votre compte Google. Si c’est votre première visite, vous compléterez ensuite votre inscription.</p><button class="btn fill" style="width:100%" onclick="login()">Continuer avec Google</button></div></div></section>`;
+  const c = S.classes.find((x) => x.id === S.reg.cls),
+    img = c ? cimg(c) : "img/cinematic.jpg";
+  const G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>`;
+  return `<section class="s1 lg"><div class="in"><div class="lgrid">
+  <div class="lvis" style="background-image:url('${img}')"><div class="lov"><p class="eb" style="color:#fff"><b>●</b> Heartist Academy</p><h2 style="color:#fff;margin:0 0 18px">${c ? esc(lab(c.name)) : "Rejoignez <em>l’académie.</em>"}</h2><ul><li>Cours en direct avec des praticiens</li><li>Devoirs par lien, notes sur 10</li><li>Certificat vérifiable en ligne</li></ul></div></div>
+  <div class="card lcard"><h2>Commence <em>ici</em></h2>${c ? `<p class="lchip">Vous vous inscrivez à <b>${esc(lab(c.name))}</b> · ${FEES(c)}</p>` : ""}<p class="sm mut">Aucun mot de passe à retenir : vous vous connectez avec votre compte Google. Si c’est votre première visite, vous compléterez ensuite votre inscription (photo de profil et preuve de paiement).</p><button class="btn fill gbtn" onclick="login()">${G}<span>Continuer avec Google</span></button><ol class="lsteps"><li>Connexion avec Google</li><li>Choix de la classe et dossier</li><li>Validation par l’équipe sous peu</li></ol></div></div></div></section>`;
 }
 
 /* ===================== Interface A6 : accueil, cours, pied de page ===================== */
 const A6 = "https://www.a6studioinc.com/";
 const CIMG = ["visual", "cinematic", "sonic", "stage", "innovation"];
-const cimg = (c, i) => {
+const cslug = (c) => {
   const n = lab(c.name).toLowerCase();
-  let k = /visual/.test(n)
+  return /visual/.test(n)
     ? "visual"
     : /cinema/.test(n)
       ? "cinematic"
@@ -41,13 +46,24 @@ const cimg = (c, i) => {
           ? "stage"
           : /innov/.test(n)
             ? "innovation"
-            : CIMG[(typeof i === "number" ? i : 0) % 5];
-  return "img/" + k + ".jpg";
+            : String(c.position || c.id);
 };
+const cimg = (c, i) => "img/" + (CIMG.includes(cslug(c)) ? cslug(c) : CIMG[(i || 0) % 5]) + ".jpg";
+function goClass(slug) {
+  S.cur = slug;
+  go("classe");
+}
 const stLab = (c) =>
   c.status === "ouverte" ? ["Ouverte", "ok"] : c.status === "fermee" ? ["Complet", ""] : ["Bientôt", ""];
 const rv = (d) => (window.__revPg === S.pg ? "" : `rv${d ? " d" + d : ""}`);
 function home() {
+  const hasT = new Set(S.teachers.map((t) => t.id)).size > 0,
+    hasM = typeof TEMOIGNAGES !== "undefined" && TEMOIGNAGES.length > 0,
+    N = { team: "04", tem: hasT ? "05" : "04" };
+  N.why = String(3 + 1 + (hasT ? 1 : 0) + (hasM ? 1 : 0)).padStart(2, "0");
+  N.whyC = hasT && !hasM ? "s0" : "s1";
+  N.parC = N.whyC === "s0" ? "s1" : "s0";
+  N.par = String(3 + 2 + (hasT ? 1 : 0) + (hasM ? 1 : 0)).padStart(2, "0");
   const cl = S.classes,
     nd = S.discs.length,
     cap = (cl.find((c) => c.status === "ouverte") || cl[0] || {}).capacity || 50;
@@ -57,7 +73,7 @@ function home() {
  <h1 class="dx">Formez-vous aux métiers créatifs, <em>depuis Goma.</em></h1>
  <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
  <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div></div>
- <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
+ <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct · Google Meet</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
  <div class="hstats">${[
    ["500", "Créatifs"],
    ["30", "Formateurs"],
@@ -75,7 +91,7 @@ function home() {
    .map((c, i) => {
      const [t, k] = stLab(c),
        n = S.discs.filter((d) => d.class_id === c.id).length;
-     return `<button class="ccard ${rv((i % 4) + 1)}" onclick="S.open['c:${c.id}']=true;go('courses')"><span class="im" style="background-image:url('${cimg(c, i)}')"></span><span class="n">0${i + 1}</span><span class="pill st ${k}">${t}</span><h3>${esc(lab(c.name))}</h3><small>${n} discipline${n > 1 ? "s" : ""} · ${FEES(c)}</small><span class="go">Voir la classe</span></button>`;
+     return `<button class="ccard ${rv((i % 4) + 1)}" onclick="goClass('${cslug(c)}')"><span class="im" style="background-image:url('${cimg(c, i)}')"></span><span class="n">0${i + 1}</span><span class="pill st ${k}">${t}</span><h3>${esc(lab(c.name))}</h3><small>${n} discipline${n > 1 ? "s" : ""} · ${FEES(c)}</small><span class="go">Voir la classe</span></button>`;
    })
    .join("")}</div></div></section>
  <section class="s1"><div class="in"><p class="eb ${rv()}"><b>02</b> Comment ça marche</p><h2 class="${rv(1)}">De l’inscription <em>au certificat.</em></h2>
@@ -102,8 +118,9 @@ function home() {
        `<div class="step ${rv(i + 1)}"><span class="num">0${i + 1}</span><h3>${t}</h3><p>${p}</p></div>`,
    )
    .join("")}</div></div></section>
- <section class="s1"><div class="in"><p class="eb ${rv()}"><b>03</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length ? `<div class="pgrid">${S.proj.map((p, i) => pjCard(p, i)).join("")}</div>` : `<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
- <section class="s0"><div class="in"><p class="eb ${rv()}"><b>04</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
+ <section class="s0"><div class="in"><p class="eb ${rv()}"><b>03</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length ? `<div class="pgrid">${S.proj.map((p, i) => pjCard(p, i)).join("")}</div>` : `<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
+ ${teamHtml(N.team)}${temoHtml(N.tem)}
+ <section class="${N.whyC}"><div class="in"><p class="eb ${rv()}"><b>${N.why}</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
  <div class="why2">${[
    ["ACADEMY", "Formation et développement des talents créatifs"],
    ["STUDIOS", "Production de projets professionnels réels"],
@@ -112,7 +129,7 @@ function home() {
  ]
    .map(([a, b], i) => `<div class="${rv(i + 1)}"><b>0${i + 1} · ${a}</b><span>${b}</span></div>`)
    .join("")}</div></div></section>
- <section class="s0 partners"><div class="in"><p class="eb ${rv()}"><b>05</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
+ <section class="${N.parC} partners"><div class="in"><p class="eb ${rv()}"><b>${N.par}</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
  <div class="plogos">${["A6 Studio", "Story Zetu", "GAARJ Organisation", "Musiko na Kipaji", "Inuwa Builders", "Zik+ TV"].map((n, i) => `<span class="${rv((i % 4) + 1)}"><img src="img/partners/p${i + 1}-dark.svg" alt="${n}"></span>`).join("")}</div></div></section>
  <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`;
 }
@@ -134,7 +151,7 @@ function courses() {
          })
          .join(
            "",
-         )}${c.status === "ouverte" ? `<button class="btn fill" style="margin:14px 0 6px" onclick="go('login')">S’inscrire à cette classe</button>` : ""}</div>`
+         )}${c.status === "ouverte" ? `<button class="btn fill" style="margin:14px 8px 6px 0" onclick="go('login','${c.id}')">S’inscrire à cette classe</button>` : ""}<button class="btn" style="margin:14px 0 6px" onclick="goClass('${cslug(c)}')">Page de la classe →</button></div>`
      : ""
  }</div>`;
    })
@@ -213,4 +230,101 @@ function about() {
    .join("")}</div>
  <p class="eb" style="margin-top:56px"><b>03</b> Questions fréquentes</p>${FAQ.map(([q, a]) => `<details class="card faq"><summary><b>${q}</b></summary><p class="mut" style="margin:12px 0 0">${a}</p></details>`).join("")}
  <p class="eb" style="margin-top:56px"><b>04</b> Vérifier un certificat</p><div class="card row"><input id="vc" placeholder="HA-2026-0001" style="max-width:260px" aria-label="Numéro du certificat"><button class="btn fill" onclick="verif()">Vérifier</button><span class="sm">${esc(S.vr)}</span></div><p class="sm mut" style="margin-top:30px">Contact : artistes.a6studios@gmail.com · Goma, RDC</p></div></section>`;
+}
+
+/* ---------- Formateurs et témoignages (accueil) ---------- */
+function teamList() {
+  const by = {};
+  S.teachers.forEach((t) => {
+    const x = (by[t.id] = by[t.id] || { ...t, ds: [] });
+    const d = S.discs.find((d) => d.id === t.discipline_id);
+    if (d && !x.ds.includes(d.name)) x.ds.push(d.name);
+  });
+  return Object.values(by);
+}
+function teamHtml(n) {
+  const T = teamList();
+  if (!T.length) return "";
+  return `<section class="s1"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Les formateurs</p><h2 class="${rv(1)}">Des praticiens, <em>pas des théoriciens.</em></h2><p class="lead ${rv(2)}">Chaque cours est donné par un professionnel du métier, en direct.</p>
+  <div class="tgrid">${T.map(
+    (t, i) =>
+      `<article class="tcard ${rv((i % 4) + 1)}"><div class="tph">${t.photo_path ? `<img src="${esc(pub(t.photo_path))}" alt="${esc(t.full_name)}" loading="lazy">` : `<span>${esc(ini(t.full_name))}</span>`}</div><h3>${esc(t.full_name)}</h3><div class="tds">${t.ds.map((d) => `<span>${esc(d)}</span>`).join("")}</div>${t.bio ? `<p>${esc(t.bio)}</p>` : ""}</article>`,
+  ).join("")}</div></div></section>`;
+}
+function temoHtml(n) {
+  if (typeof TEMOIGNAGES === "undefined" || !TEMOIGNAGES.length) return "";
+  return `<section class="s0"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Témoignages</p><h2 class="${rv(1)}">Ils en <em>parlent.</em></h2>
+  <div class="qgrid">${TEMOIGNAGES.map(
+    (q, i) =>
+      `<figure class="qcard ${rv((i % 3) + 1)}"><blockquote>${esc(q.texte)}</blockquote><figcaption>${q.photo ? `<img src="${esc(q.photo)}" alt="" loading="lazy">` : `<span class="av">${esc(ini(q.nom))}</span>`}<span><b>${esc(q.nom)}</b><small>${esc(q.role || "")}</small></span></figcaption></figure>`,
+  ).join("")}</div></div></section>`;
+}
+
+/* ---------- Page d'une classe ---------- */
+function classePg() {
+  const c = S.classes.find((x) => cslug(x) === S.cur);
+  if (!c)
+    return `<section class="s1"><div class="in"><p class="mut">${S.loaded ? "Classe introuvable." : "Chargement…"}</p><button class="btn" onclick="go('courses')">← Toutes les classes</button></div></section>`;
+  const idx = S.classes.indexOf(c),
+    ds = S.discs.filter((d) => d.class_id === c.id),
+    [t, k] = stLab(c),
+    cap = c.capacity || 50,
+    left = Math.max(0, cap - ((S.seats || {})[c.id] || 0)),
+    open = c.status === "ouverte",
+    pr = S.set.min_presence || 65,
+    av2 = S.set.min_average || 5,
+    others = S.classes.filter((x) => x.id !== c.id);
+  const cta = open
+    ? `<button class="btn fill" onclick="go('login','${c.id}')">S’inscrire à cette classe</button>`
+    : `<button class="btn" disabled>Inscriptions bientôt ouvertes</button>`;
+  return `<section class="clhero"><span class="bg" style="background-image:url('${cimg(c, idx)}')"></span><div class="in">
+   <button class="back" onclick="go('courses')">← Toutes les classes</button>
+   <p class="eb"><b>0${idx + 1}</b> Classe</p><h1 class="dx" style="font-size:clamp(2.2rem,6vw,5rem)">${esc(lab(c.name))}</h1>
+   <p class="lead">${ds.length} cours${ds.length > 1 ? `, de ${esc(ds[0].name)} à ${esc(ds[ds.length - 1].name)}` : `: ${esc((ds[0] || {}).name || "")}`}. En direct, avec des praticiens.</p>
+   <div class="ctas2"><span class="pill st ${k}" style="align-self:center">${t === "Ouverte" ? "Inscriptions ouvertes" : t}</span>${cta}</div></div></section>
+  <section class="s0"><div class="in" style="padding-top:28px;padding-bottom:12px"><div class="facts">
+   <div><span>Frais d’inscription</span><b>${FEES(c)}</b></div>
+   <div><span>Places restantes</span><b>${open ? left + " / " + cap : "—"}</b></div>
+   <div><span>Cours</span><b>${ds.length}</b></div>
+   <div><span>Format</span><b>En direct</b></div></div></div></section>
+  <section class="s0"><div class="in"><p class="eb"><b>●</b> Le parcours</p><h2>Vos cours, <em>dans l’ordre.</em></h2>
+   <div class="tl">${ds
+     .map((d, i) => {
+       const info = DESC[d.name] || [d.description || "", []],
+         fs = S.teachers.filter((x) => x.discipline_id === d.id);
+       return `<div class="tli"><span class="tn">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(d.name)}</h3><p class="mut">${esc(info[0])}</p>${info[1].length ? `<ul class="sm">${info[1].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<div class="mono mut" style="font-size:10px;letter-spacing:.2em;margin-top:12px;text-transform:uppercase">Formateur${fs.length > 1 ? "s" : ""}</div>${fs.length ? fs.map((f) => `<span class="tchip">${av(f.photo_path ? pub(f.photo_path) : "", f.full_name)}<span><b>${esc(f.full_name)}</b><small>${esc(f.bio || "")}</small></span></span>`).join("") : "<div class='sm mut' style='margin-top:6px'>À venir</div>"}</div></div>`;
+     })
+     .join("")}</div></div></section>
+  <section class="s1"><div class="in"><p class="eb"><b>●</b> Certificat</p><h2>Comment <em>valider</em> un cours ?</h2>
+   <div class="steps"><div class="step"><span class="num">01</span><h3>Présence ≥ ${pr} %</h3><p>Trois appels par séance à cocher. Une absence justifiée compte comme présence.</p></div><div class="step"><span class="num">02</span><h3>Devoirs rendus</h3><p>Tous les devoirs, par lien. Un retard fait perdre des points sur la note.</p></div><div class="step"><span class="num">03</span><h3>Moyenne ≥ ${av2} / 10</h3><p>Le projet final compte plus que les autres devoirs.</p></div><div class="step"><span class="num">04</span><h3>Certificat</h3><p>Quand tous les cours de la classe sont validés. Pas de replay : on suit en direct.</p></div></div>
+   <div class="ctas2" style="margin-top:34px">${cta}<button class="btn" onclick="go('about')">Questions fréquentes</button></div></div></section>
+  <section class="s0"><div class="in"><p class="eb"><b>●</b> À découvrir aussi</p><h2>Les autres <em>classes.</em></h2><div class="cgrid">${others
+    .map((o, i) => {
+      const [t2, k2] = stLab(o);
+      return `<button class="ccard" onclick="goClass('${cslug(o)}')"><span class="im" style="background-image:url('${cimg(o, i)}')"></span><span class="pill st ${k2}">${t2}</span><h3>${esc(lab(o.name))}</h3><span class="go">Voir la classe</span></button>`;
+    })
+    .join("")}</div></div></section>`;
+}
+
+/* ---------- Barre « S'inscrire » fixe sur mobile ---------- */
+function ctaBar() {
+  let b = document.getElementById("ctabar");
+  const show =
+    !S.session && ["home", "courses", "master", "about", "classe"].includes(S.pg) && !DEMO.on && S.loaded;
+  if (!show) {
+    if (b) b.remove();
+    document.body.classList.remove("hasbar");
+    return;
+  }
+  const c = S.pg === "classe" ? S.classes.find((x) => cslug(x) === S.cur) : null,
+    ok = c && c.status === "ouverte";
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "ctabar";
+    document.body.appendChild(b);
+  }
+  b.innerHTML = ok
+    ? `<span><b>${esc(lab(c.name))}</b><small>${FEES(c)} · ${Math.max(0, (c.capacity || 50) - ((S.seats || {})[c.id] || 0))} places</small></span><button class="btn fill" onclick="go('login','${c.id}')">S’inscrire</button>`
+    : `<span><b>Heartist Academy</b><small>Inscriptions ouvertes</small></span><button class="btn fill" onclick="go('login')">Commencer</button>`;
+  document.body.classList.add("hasbar");
 }

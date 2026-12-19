@@ -147,7 +147,7 @@ function teacherShell() {
     return `<section class="s1"><div class="in"><div class="card" style="max-width:520px;margin:auto"><h2>Espace <em>formateur</em></h2><p class="mut">Aucune discipline ne vous est encore attribuée. L’administration doit vous en attribuer une.</p></div></div></section>`;
   const un = (T.notes || []).filter((x) => !x.read).length;
   const body = { pres: tPres, prog: tProg, classe: tClasse, sup: tSup, corr: tCorr, nt: tNotes }[T.tab]();
-  return `<section class="s1"><div class="in"><div class="row sp"><h2>Espace formateur</h2><span class="mut sm">${esc(S.me.full_name)}</span></div><div class="tabs">${TT.map(([k, l]) => `<button class="chip ${k === T.tab ? "on" : ""}" onclick="T.tab='${k}';if(T.tab==='classe')loadCond();render()">${l}${k === "nt" && un ? ` (${un})` : ""}</button>`).join("")}</div>${body}</div></section>`;
+  return `<section class="s1"><div class="in">${teacherHd()}<div class="tabs">${TT.map(([k, l]) => `<button class="chip ${k === T.tab ? "on" : ""}" onclick="T.tab='${k}';if(T.tab==='classe')loadCond();render()">${l}${k === "nt" && un ? ` (${un})` : ""}</button>`).join("")}</div>${body}</div></section>`;
 }
 const discOpts = (sel) =>
   T.myD.map((d) => `<option value="${d}" ${d === sel ? "selected" : ""}>${esc(dname(d))}</option>`).join("");
@@ -457,4 +457,17 @@ function tNotes() {
       )
       .join("") || "<p class='mut'>Aucune notification.</p>"
   );
+}
+
+function teacherHd() {
+  const up = T.sessions.filter((s) => s.status === "programmee" && new Date(s.starts_at) > Date.now()),
+    live = T.sessions.filter((s) => s.status === "en_cours").length,
+    tg = (T.subs || []).filter((x) => x.grade == null || x.grade === "").length,
+    nx = up[0];
+  return welcomeHd("Espace formateur", T.myD.map((d) => esc(dname(d))).join(" · "), [
+    ["Séances à venir", up.length, nx ? dayL(nx.starts_at) + " · " + hh(nx.starts_at) : "Aucune programmée"],
+    ["En direct", live, live ? "Cours lancé" : "Aucun cours lancé"],
+    ["Devoirs à corriger", tg, tg ? "Onglet Devoirs" : "Tout est corrigé"],
+    ["Disciplines", T.myD.length, "attribuées par l’administration"],
+  ]);
 }

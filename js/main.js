@@ -12,7 +12,7 @@ function render() {
   $("#nav").innerHTML =
     L.map(
       ([k, l]) =>
-        `<a href="#${k}" class="${S.pg === k ? "on" : ""}" onclick="go('${k}');return false">${l}</a>`,
+        `<a href="#${k}" class="${S.pg === k || (k === "courses" && S.pg === "classe") ? "on" : ""}" onclick="go('${k}');return false">${l}</a>`,
     ).join("") +
     (logged
       ? `<a href="#dash" class="r ${S.pg === "dash" ? "on" : ""}" onclick="go('dash');return false">Mon espace</a><a href="#" onclick="logout();return false">Se déconnecter</a>`
@@ -32,6 +32,7 @@ function render() {
           about,
           legal,
           demo: demoPg,
+          classe: classePg,
           login: loginPg,
           dash,
           signup: () => (S.session ? dash() : loginPg()),
@@ -39,6 +40,7 @@ function render() {
       )();
   if (DEMO.on && S.pg !== "demo") $("#app").insertAdjacentHTML("afterbegin", demoBar());
   $("#foot").innerHTML = footHtml();
+  ctaBar();
   if (typeof reveal === "function") requestAnimationFrame(reveal);
   const wa = (S.set.whatsapp || "").replace(/\D/g, "");
   $("#wa").style.display = wa ? "" : "none";
@@ -67,6 +69,10 @@ async function boot() {
   const fromOAuth = location.search.includes("code=") || location.hash.includes("access_token");
   const h = location.hash.replace("#", "");
   if (["home", "courses", "master", "about", "legal", "login", "dash"].includes(h)) S.pg = h;
+  if (h.startsWith("classe-")) {
+    S.pg = "classe";
+    S.cur = h.slice(7);
+  }
   try {
     const q = JSON.parse(localStorage.getItem("hapub") || "null");
     if (q) {
@@ -76,6 +82,7 @@ async function boot() {
       S.mcs = q.m;
       S.proj = q.p;
       S.set = q.s;
+      S.seats = q.k || {};
       S.loaded = true;
     }
   } catch (e) {}

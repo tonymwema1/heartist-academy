@@ -42,7 +42,17 @@ function demoSeed() {
   const D = (DEMO.db = {});
   D.classes = JSON.parse(JSON.stringify(S.classes));
   D.disciplines = JSON.parse(JSON.stringify(S.discs));
-  D.public_teachers = [];
+  D.public_teachers = [
+    {
+      id: "demo-teacher",
+      full_name: "Prof. Démo",
+      bio: "Formateur de démonstration : praticien du métier, il anime les cours en direct.",
+      photo_path: null,
+      discipline_id: d1,
+    },
+  ];
+  S.teachers = D.public_teachers;
+  S.seats = { [c1.id]: 12 };
   D.masterclasses = JSON.parse(JSON.stringify(S.mcs));
   D.site_projects = JSON.parse(JSON.stringify(S.proj));
   D.app_settings = Object.entries(S.set).map(([key, value]) => ({ key, value }));
@@ -577,6 +587,7 @@ function demoClient() {
       return ok();
     },
     masterclass_link: (a) => ok(null),
+    public_seats: () => ok(Object.entries(S.seats || {}).map(([class_id, taken]) => ({ class_id, taken }))),
     verify_certificate: (a) => ok([]),
   };
   const noop = () => ({ data: null, error: null });

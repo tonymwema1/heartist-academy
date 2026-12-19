@@ -20,7 +20,7 @@ function adminShell() {
           S.tab
         ]();
   return (
-    `<section class="s1"><div class="in"><div class="row sp"><h2>Administration</h2><span class="mut sm">${esc(S.me.full_name || S.me.email)}</span></div><div class="tabs">${AT.map(([k, l]) => `<button class="chip ${k === S.tab ? "on" : ""}" onclick="admTab('${k}')">${l}</button>`).join("")}</div>${body}</div></section>` +
+    `<section class="s1"><div class="in">${adminHd()}<div class="tabs">${AT.map(([k, l]) => `<button class="chip ${k === S.tab ? "on" : ""}" onclick="admTab('${k}')">${l}</button>`).join("")}</div>${body}</div></section>` +
     (S.zoom
       ? `<div class="modal" role="dialog" onclick="S.zoom='';render()"><img src="${esc(S.zoom)}" alt="Preuve de paiement agrandie" style="max-width:100%;max-height:90vh;border-radius:10px"></div>`
       : "")
@@ -206,14 +206,12 @@ function mcAdd() {
   if (!t || !d) return toast("Titre et date obligatoires.");
   admRun(
     () =>
-      sb
-        .from("masterclasses")
-        .insert({
-          title: t,
-          speaker: $("#ms").value.trim() || null,
-          starts_at: new Date(d).toISOString(),
-          link: $("#ml").value.trim() || null,
-        }),
+      sb.from("masterclasses").insert({
+        title: t,
+        speaker: $("#ms").value.trim() || null,
+        starts_at: new Date(d).toISOString(),
+        link: $("#ml").value.trim() || null,
+      }),
     "Masterclass ajoutée.",
   )
     .then(loadPublic)
@@ -267,4 +265,19 @@ function clSave(id) {
   )
     .then(loadPublic)
     .then(render);
+}
+
+function adminHd() {
+  const B = S.adm;
+  if (!B.ready) return welcomeHd("Administration", "Chargement…", []);
+  const pe = B.enr.filter((x) => x.status === "en_attente").length,
+    pf = B.prof.filter((x) => x.role === "formateur" && x.status === "en_attente" && x.registered).length,
+    cr = B.cert.filter((x) => x.status === "a_confirmer").length,
+    ok = B.enr.filter((x) => x.status === "valide").length;
+  return welcomeHd("Administration", "Heartist Academy", [
+    ["Inscriptions à vérifier", pe, pe ? "Onglet Inscriptions" : "À jour"],
+    ["Formateurs à valider", pf, pf ? "Onglet Formateurs" : "À jour"],
+    ["Certificats à délivrer", cr, cr ? "Onglet Certificats" : "À jour"],
+    ["Apprenants inscrits", ok, "inscriptions validées"],
+  ]);
 }

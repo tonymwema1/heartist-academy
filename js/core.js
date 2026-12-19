@@ -26,6 +26,8 @@ const S = {
   teachers: [],
   mcs: [],
   proj: [],
+  seats: {},
+  cur: "",
   set: {},
   loaded: false,
   vr: "",
@@ -49,7 +51,7 @@ function go(p, x) {
   S.pg = p;
   S.menu = false;
   if (x !== undefined) S.reg.cls = x;
-  history.replaceState(null, "", "#" + p);
+  history.replaceState(null, "", "#" + (p === "classe" && S.cur ? "classe-" + S.cur : p));
   render();
   scrollTo(0, 0);
 }
@@ -109,13 +111,14 @@ const fd = (d) =>
   new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
 /* ---------- données ---------- */
 async function loadPublic() {
-  const [c, d, t, m, p, s] = await Promise.all([
+  const [c, d, t, m, p, s, k] = await Promise.all([
     sb.from("classes").select("*").order("position"),
     sb.from("disciplines").select("*").order("position"),
     sb.from("public_teachers").select("*"),
     sb.from("masterclasses").select("id,title,speaker,starts_at").order("starts_at"),
     sb.from("site_projects").select("*").order("position"),
     sb.from("app_settings").select("*"),
+    sb.rpc("public_seats"),
   ]);
   S.classes = c.data || [];
   S.discs = d.data || [];
@@ -123,11 +126,12 @@ async function loadPublic() {
   S.mcs = m.data || [];
   S.proj = p.data || [];
   S.set = Object.fromEntries((s.data || []).map((x) => [x.key, x.value]));
+  S.seats = Object.fromEntries((k.data || []).map((x) => [x.class_id, x.taken]));
   S.loaded = true;
   try {
     localStorage.setItem(
       "hapub",
-      JSON.stringify({ c: S.classes, d: S.discs, t: S.teachers, m: S.mcs, p: S.proj, s: S.set }),
+      JSON.stringify({ c: S.classes, d: S.discs, t: S.teachers, m: S.mcs, p: S.proj, s: S.set, k: S.seats }),
     );
   } catch (e) {}
 }
@@ -176,4 +180,35 @@ function resetAll() {
     L.ready = false;
     L.loading = false;
   }
+}
+
+/* ---------- En-tête de bienvenue et cartes de chiffres (espaces connectés) ---------- */
+function meAvatar() {
+  const m = S.me || {};
+  if (m.photo_path && m.photo_path.startsWith("teacher-photos/"))
+    return `<img class="wav" src="${esc(pub(m.photo_path))}" alt="">`;
+  if (m.photo_path && S.meUrl) return `<img class="wav" src="${esc(S.meUrl)}" alt="">`;
+  if (m.photo_path && !S.meUrlBusy) {
+    S.meUrlBusy = true;
+    const [b, ...r] = m.photo_path.split("/");
+    signed(b, r.join("/")).then((u) => {
+      if (u) {
+        S.meUrl = u;
+        render();
+      }
+    });
+  }
+  return `<span class="wav">${esc(ini(m.full_name || m.email))}</span>`;
+}
+/* kicker = « ESPACE APPRENANT », sub = ligne grise, stats = [[libellé, valeur, aide?], …] */
+function welcomeHd(kicker, sub, stats) {
+  const first = String((S.me && (S.me.full_name || S.me.email)) || "").split(" ")[0];
+  return `<div class="whd"><div class="who">${meAvatar()}<div><p class="eb" style="margin-bottom:8px">${kicker}</p><h2 style="margin:0">Bonjour, <em>${esc(first)}</em></h2><span class="mut sm">${sub}</span></div></div>${
+    stats && stats.length
+      ? `<div class="wstats">${stats.map(([l, v, h]) => `<div><span>${l}</span><b>${v}</b>${h ? `<small>${h}</small>` : ""}</div>`).join("")}</div>`
+      : ""
+  }</div>`;
+}
+function emptyBox(icon, titre, texte) {
+  return `<div class="empty"><span>${icon}</span><b>${titre}</b><p>${texte}</p></div>`;
 }

@@ -82,7 +82,7 @@ function learnerShell() {
   const un = L.notes.filter((x) => !x.read).length,
     body = { cours: lCours, hw: lHw, suivi: lSuivi, path: lPath, prof: lProf, nt: lNotes }[L.tab]();
   return (
-    `<section class="s1"><div class="in"><div class="row sp"><h2>Espace apprenant</h2><span class="mut sm">${esc(S.me.full_name)} · ${esc(cn(L.cid))}</span></div><div class="tabs">${LT.map(([k, l]) => `<button class="chip ${k === L.tab ? "on" : ""}" onclick="L.tab='${k}';render()">${l}${k === "nt" && un ? ` (${un})` : ""}</button>`).join("")}</div>${body}</div></section>` +
+    `<section class="s1"><div class="in">${learnerHd()}<div class="tabs">${LT.map(([k, l]) => `<button class="chip ${k === L.tab ? "on" : ""}" onclick="L.tab='${k}';render()">${l}${k === "nt" && un ? ` (${un})` : ""}</button>`).join("")}</div>${body}</div></section>` +
     (L.cv ? certModal() : "")
   );
 }
@@ -121,7 +121,7 @@ function lCours() {
   ${sup.length ? `<h3 style="margin-top:12px">Supports</h3>${sup.map((x) => `<div class="chk"><span>${esc(x.title)}</span>${x.link ? `<a class="btn sq" style="text-decoration:none" href="${esc(x.link)}" target="_blank" rel="noopener">Ouvrir</a>` : `<button class="btn sq" onclick="dlSupport('${x.file_path}')">Télécharger</button>`}</div>`).join("")}` : ""}</div>`;
   };
   const mine = L.abs;
-  return `${live.length ? `<h3>Cours en direct</h3>${live.map(card).join("")}` : `<div class="card"><p class="mut">Aucun cours n’est lancé en ce moment. La présence ne peut être cochée que lorsque le formateur a lancé le cours.</p></div>`}
+  return `${live.length ? `<h3>Cours en direct</h3>${live.map(card).join("")}` : `${emptyBox("◷", "Aucun cours n’est lancé en ce moment", "La présence ne peut être cochée que lorsque le formateur a lancé le cours. Retrouvez vos prochaines séances ci-dessous.")}`}
  <h3 style="margin-top:20px">Prochaines séances</h3>${up.map((s) => `<div class="card row sp"><span><b>${esc(s.title)}</b><br><span class="sm mut">${esc(dname(s.discipline_id))} · ${dayL(s.starts_at)} ${hh(s.starts_at)}</span></span>${mine.some((a) => a.session_id === s.id) ? `<span class="pill">Absence ${mine.find((a) => a.session_id === s.id).status === "validee" ? "acceptée" : mine.find((a) => a.session_id === s.id).status === "refusee" ? "refusée" : "déclarée"}</span>` : `<button class="btn sq" onclick="L.abs_s='${s.id}';L.tab='suivi';render()">Je serai absent</button>`}</div>`).join("") || "<p class='mut sm'>Aucune séance programmée.</p>"}`;
 }
 async function doCheck(sid, l) {
@@ -310,3 +310,28 @@ setInterval(async () => {
     }
   }
 }, 1000);
+
+function learnerHd() {
+  const done = L.vals.filter((v) => v.outcome === "validee").length,
+    tot = L.ds.length,
+    cs = Object.values(L.cond),
+    pres = cs.length ? cs.reduce((s, c) => s + Number(c.presence || 0), 0) / cs.length : null,
+    avs = cs.filter((c) => c.average != null && c.average !== ""),
+    avg = avs.length ? avs.reduce((s, c) => s + Number(c.average), 0) / avs.length : null,
+    live = L.sessions.filter((s) => s.status === "en_cours").length,
+    next = L.sessions.find((s) => s.status === "programmee" && new Date(s.starts_at) > Date.now());
+  const pct = tot ? Math.round((100 * done) / tot) : 0;
+  return (
+    welcomeHd("Espace apprenant", esc(cn(L.cid)), [
+      ["Cours validés", `${done} / ${tot}`, "pour obtenir le certificat"],
+      ["Présence", pres == null ? "—" : nm(Math.round(pres)) + " %", "minimum 65 %"],
+      ["Moyenne", avg == null ? "—" : nm(avg.toFixed(1)) + " / 10", "minimum 5 / 10"],
+      [
+        "Prochain cours",
+        live ? "En direct" : next ? hh(next.starts_at) : "—",
+        live ? "Rendez-vous dans l’onglet Cours" : next ? dayL(next.starts_at) : "Aucun cours programmé",
+      ],
+    ]) +
+    `<div class="cprog" title="Progression vers le certificat"><div class="bar"><i style="width:${pct}%"></i></div><span class="sm mut">Parcours vers le certificat : ${pct} %</span></div>`
+  );
+}
