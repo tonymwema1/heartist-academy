@@ -59,11 +59,13 @@ const rv = (d) => (window.__revPg === S.pg ? "" : `rv${d ? " d" + d : ""}`);
 function home() {
   const hasT = new Set(S.teachers.map((t) => t.id)).size > 0,
     hasM = S.testi.length > 0,
-    N = { team: "04", tem: hasT ? "05" : "04" };
-  N.why = String(3 + 1 + (hasT ? 1 : 0) + (hasM ? 1 : 0)).padStart(2, "0");
-  N.whyC = hasT && !hasM ? "s0" : "s1";
-  N.parC = N.whyC === "s0" ? "s1" : "s0";
-  N.par = String(3 + 2 + (hasT ? 1 : 0) + (hasM ? 1 : 0)).padStart(2, "0");
+    ord = ["team", "why", "tem", "par"].filter((k) => (k === "team" ? hasT : k === "tem" ? hasM : true)),
+    N = {},
+    sc = {};
+  ord.forEach((k, i) => {
+    N[k] = String(4 + i).padStart(2, "0");
+    sc[k] = i % 2 ? "s0" : "s1";
+  });
   const cl = S.classes,
     nd = S.discs.length,
     cap = (cl.find((c) => c.status === "ouverte") || cl[0] || {}).capacity || 50;
@@ -119,8 +121,8 @@ function home() {
    )
    .join("")}</div></div></section>
  <section class="s0"><div class="in"><p class="eb ${rv()}"><b>03</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length ? `<div class="pgrid">${S.proj.map((p, i) => pjCard(p, i)).join("")}</div>` : `<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
- ${teamHtml(N.team)}${temoHtml(N.tem)}
- <section class="${N.whyC}"><div class="in"><p class="eb ${rv()}"><b>${N.why}</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
+ ${teamHtml(N.team, sc.team)}
+ <section class="${sc.why}"><div class="in"><p class="eb ${rv()}"><b>${N.why}</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
  <div class="why2">${[
    ["ACADEMY", "Formation et développement des talents créatifs"],
    ["STUDIOS", "Production de projets professionnels réels"],
@@ -129,19 +131,19 @@ function home() {
  ]
    .map(([a, b], i) => `<div class="${rv(i + 1)}"><b>0${i + 1} · ${a}</b><span>${b}</span></div>`)
    .join("")}</div></div></section>
- <section class="${N.parC} partners"><div class="in"><p class="eb ${rv()}"><b>${N.par}</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
+ ${temoHtml(N.tem, sc.tem)}<section class="${sc.par} partners"><div class="in"><p class="eb ${rv()}"><b>${N.par}</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
  <div class="plogos">${["A6 Studio", "Story Zetu", "GAARJ Organisation", "Musiko na Kipaji", "Inuwa Builders", "Zik+ TV"].map((n, i) => `<span class="${rv((i % 4) + 1)}"><img src="img/partners/p${i + 1}-dark.svg" alt="${n}"></span>`).join("")}</div></div></section>
  <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`;
 }
 function courses() {
   return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Choisissez une classe pour voir ses cours, ses formateurs et les places restantes.</p>
- ${S.classes
+ <div class="hlist">${S.classes
    .map((c, ci) => {
      const n = S.discs.filter((d) => d.class_id === c.id).length,
        [t, k] = stLab(c);
-     return `<div class="card" style="padding:14px"><button class="acc" onclick="goClass('${cslug(c)}')"><span class="chead" style="width:100%"><span class="im" style="background-image:url('${cimg(c, ci)}')"></span><span><span class="mono sm" style="color:var(--red)">0${ci + 1}</span><br><b>${esc(lab(c.name))}</b><br><span class="sm mut">${n} discipline${n > 1 ? "s" : ""} · ${FEES(c)}</span></span><span class="row"><span class="pill ${k}">${t === "Ouverte" ? "Inscriptions ouvertes" : t}</span><b style="font-size:22px">→</b></span></span></button></div>`;
+     return `<button class="ccard hcard" onclick="goClass('${cslug(c)}')"><span class="im" style="background-image:url('${cimg(c, ci)}')"></span><span class="cpan"><h3>${esc(lab(c.name))}</h3><span class="crow"><span class="cn"><i></i>${n} cours · ${FEES(c)}</span><span class="cst ${k}">${t}</span></span></span></button>`;
    })
-   .join("")}</div></section>`;
+   .join("")}</div></div></section>`;
 }
 function footHtml() {
   const wa = (S.set.whatsapp || "").replace(/\D/g, "");
@@ -205,16 +207,16 @@ function about() {
  ]
    .map(([a, b], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></div>`)
    .join("")}</div>
- <p class="eb" style="margin-top:56px"><b>02</b> L’écosystème</p><div class="why2">${[
+ <p class="eb" style="margin-top:56px"><b>02</b> L’écosystème</p><div class="ecogrid">${[
    ["ACADEMY", "Formation des talents"],
    ["STUDIOS", "Production réelle"],
    ["LABS", "Recherche et innovation"],
    ["EVENTS", "Rencontres et expositions"],
    ["COMMUNITY", "Le réseau des diplômés"],
  ]
-   .map(([a, b], i) => `<div><b>0${i + 1} · ${a}</b><span>${b}</span></div>`)
+   .map(([a, b], i) => `<div class="eco"><span class="en">0${i + 1}</span><b>${a}</b><span>${b}</span></div>`)
    .join("")}</div>
- <p class="eb" style="margin-top:56px"><b>03</b> Questions fréquentes</p>${FAQ.map(([q, a]) => `<details class="card faq"><summary><b>${q}</b></summary><p class="mut" style="margin:12px 0 0">${a}</p></details>`).join("")}
+ <p class="eb" style="margin-top:56px"><b>03</b> Questions fréquentes</p><div class="card faqbox">${FAQ.map(([q, a]) => `<details class="faq"><summary><b>${q}</b></summary><p class="mut" style="margin:12px 0 0">${a}</p></details>`).join("")}</div>
  <p class="eb" style="margin-top:56px"><b>04</b> Vérifier un certificat</p><div class="card row"><input id="vc" placeholder="HA-2026-0001" style="max-width:260px" aria-label="Numéro du certificat"><button class="btn fill" onclick="verif()">Vérifier</button><span class="sm">${esc(S.vr)}</span></div><p class="sm mut" style="margin-top:30px">Contact : artistes.a6studios@gmail.com · Goma, RDC</p></div></section>`;
 }
 
@@ -228,18 +230,18 @@ function teamList() {
   });
   return Object.values(by);
 }
-function teamHtml(n) {
+function teamHtml(n, cls) {
   const T = teamList();
   if (!T.length) return "";
-  return `<section class="s1"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Les formateurs</p><h2 class="${rv(1)}">Des praticiens, <em>pas des théoriciens.</em></h2><p class="lead ${rv(2)}">Chaque cours est donné par un professionnel du métier, en direct.</p>
+  return `<section class="${cls}"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Les formateurs</p><h2 class="${rv(1)}">Des praticiens, <em>pas des théoriciens.</em></h2><p class="lead ${rv(2)}">Chaque cours est donné par un professionnel du métier, en direct.</p>
   <div class="tgrid">${T.map(
     (t, i) =>
       `<article class="tcard ${rv((i % 4) + 1)}"><div class="tph">${t.photo_path ? `<img src="${esc(pub(t.photo_path))}" alt="${esc(t.full_name)}" loading="lazy">` : `<span>${esc(ini(t.full_name))}</span>`}</div><h3>${esc(t.full_name)}</h3><div class="tds">${t.ds.map((d) => `<span>${esc(d)}</span>`).join("")}</div>${t.bio ? `<p>${esc(t.bio)}</p>` : ""}</article>`,
   ).join("")}</div></div></section>`;
 }
-function temoHtml(n) {
+function temoHtml(n, cls) {
   if (!S.testi.length) return "";
-  return `<section class="s0"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Témoignages</p><h2 class="${rv(1)}">Ils en <em>parlent.</em></h2>
+  return `<section class="${cls}"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Témoignages</p><h2 class="${rv(1)}">Ils en <em>parlent.</em></h2>
   <div class="qgrid">${S.testi
     .map(
       (q, i) =>
