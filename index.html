@@ -159,6 +159,12 @@ footer{background:var(--b0);border-top:1px solid var(--b2);padding:46px clamp(18
 
 .fgrid a.brand{display:flex;margin:0 0 14px;color:var(--ink)}.fgrid .brand b{font:600 17px "Instrument Sans",sans-serif;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:0}.fgrid .brand small{margin-top:4px}
 @media(max-width:600px){.cgrid{grid-template-columns:1fr 1fr;gap:10px}.ccard{padding:13px;border-radius:16px}.ccard h3{font-size:15px}.ccard small{font-size:11px}.ccard .st{top:10px;right:10px}.ccard .n{top:12px;left:13px}.hstats{grid-template-columns:1fr 1fr}.dcard{grid-template-columns:1fr;gap:6px}.chead{min-height:120px}}
+.mc{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:22px;margin-top:12px;border:1px solid var(--b2);border-radius:20px;background:var(--b0);transition:border-color .3s,transform .4s}.mc:hover{border-color:var(--red);transform:translateY(-2px)}
+.mc h3{margin:0 0 4px;font:500 clamp(18px,2.2vw,26px) "Instrument Sans",sans-serif}.mc.past{opacity:.6}
+.dt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:84px;padding:12px;border-radius:14px;border:1px solid var(--b2);text-align:center}.dt b{font:500 34px/1 "Instrument Sans",sans-serif;letter-spacing:-.03em}.dt span{font:500 11px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-top:4px}.dt small{font:500 11px "JetBrains Mono",monospace;color:var(--mut);margin-top:4px}
+@media(max-width:600px){.mc{grid-template-columns:auto 1fr;padding:16px}.mc>:last-child{grid-column:1/-1}}
+.vm{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin-top:30px}@media(max-width:800px){.vm{grid-template-columns:1fr}}.vm .card{padding:30px;border-radius:22px}
+details.faq summary{cursor:pointer;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:12px}details.faq summary::-webkit-details-marker{display:none}details.faq summary:after{content:"+";color:var(--red);font-size:22px;line-height:1}details.faq[open] summary:after{content:"−"}
 
 </style>
 </head>
@@ -523,7 +529,7 @@ function waClass(id){const s=T.sessions.find(x=>x.id===id),ro=rosterOf(s.discipl
 
 /* ===================== MODE DÉMO (données fictives, rien n'est enregistré) ===================== */
 const DEMO={on:false,db:{},session:null};
-const demoBar=()=>`<div style="background:#ff1414;color:#fff;padding:8px 14px;font-size:13px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center"><span><b>MODE DÉMO</b> · données fictives, rien n’est enregistré. Rechargez la page pour tout remettre à zéro.</span><a href="#demo" style="color:#fff;text-decoration:underline" onclick="go('demo');return false">Changer d’espace</a></div>`;
+const demoBar=()=>`<div style="background:#1a0b0d;border-bottom:1px solid #dd333c;color:#f1d4d6;padding:9px clamp(16px,4vw,40px);font-size:13px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center"><span><b>MODE DÉMO</b> · données fictives, rien n’est enregistré. Rechargez la page pour tout remettre à zéro.</span><a href="#demo" style="color:#fff;text-decoration:underline;white-space:nowrap" onclick="go('demo');return false">Changer d’espace</a></div>`;
 function demoPg(){const c=S.classes.find(x=>x.status==="ouverte")||S.classes[0]||{name:""};
  const card=(k,t,d)=>`<div class="card"><h3>${t}</h3><p class="sm mut">${d}</p><button class="btn fill" onclick="demoAs('${k}')">Essayer cet espace</button></div>`;
  return`<section class="s1"><div class="in"><h2>Essayez la plateforme</h2><p class="mut">Choisissez un espace. Tout est fictif : vous pouvez tout cliquer, valider, noter, lancer un cours. Une fois dans un espace, utilisez « Changer d’espace » (bandeau rouge) pour passer à un autre et voir l’effet de vos actions des deux côtés (par exemple : lancer le cours côté formateur, puis cocher la présence côté apprenant).</p>
@@ -643,6 +649,21 @@ function reveal(){window.__revPg=S.pg;const els=[...document.querySelectorAll(".
  if(!("IntersectionObserver"in window)){els.forEach(e=>e.classList.add("in2"));return}
  if(!_io)_io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in2");_io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
  els.forEach(e=>_io.observe(e))}
+
+/* ---- Masterclasses ---- */
+function master(){const up=S.mcs.filter(m=>new Date(m.starts_at)>=new Date(Date.now()-6*3600e3)),pa=S.mcs.filter(m=>!up.includes(m)).reverse();
+ const jb=m=>{const t=new Date(m.starts_at).getTime();if(Date.now()<t-300000){const o=new Date(t-300000);return`<button class="btn sq" disabled>Ouvre le ${o.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} à ${o.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","h")}</button>`}return`<button class="btn sq fill" onclick="mcLink('${m.id}')">Rejoindre</button>`};
+ const dt=m=>{const d=new Date(m.starts_at);return`<div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString("fr-FR",{month:"short"}).replace(".","")}</span><small>${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","h")}</small></div>`};
+ return`<section class="s1"><div class="in"><p class="eb"><b>●</b> Rencontres</p><h2><em>Master</em>classes</h2><p class="lead">Sessions thématiques avec des professionnels, ouvertes au public. Le lien devient actif 5 minutes avant le début.</p>
+ <p class="eb" style="margin-top:44px"><b>01</b> À venir</p>${up.map(m=>`<div class="mc">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker||"Intervenant à confirmer")}</span></div>${jb(m)}</div>`).join("")||"<p class='mut'>Aucune masterclass programmée pour le moment.</p>"}
+ <p class="eb" style="margin-top:44px"><b>02</b> Déjà réalisées</p>${pa.map(m=>`<div class="mc past">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker||"")}</span></div><span class="pill">Terminée</span></div>`).join("")||"<p class='mut sm'>Aucune pour le moment.</p>"}</div></section>`}
+/* ---- Qui sommes nous ---- */
+function about(){return`<section class="s1"><div class="in"><p class="eb"><b>●</b> L’académie</p><h2>Qui sommes <em>nous</em></h2>
+ <div class="vm"><div class="card"><span class="mono" style="color:var(--red);font-size:11px;letter-spacing:.2em">VISION</span><p style="font:500 clamp(20px,2.4vw,28px)/1.25 'Instrument Sans',sans-serif;letter-spacing:-.01em;margin:14px 0 0">Faire de Goma un pôle d’excellence en création multimédia, audiovisuelle et design, en formant les talents qui façonneront le monde créatif de la région.</p></div><div class="card"><span class="mono" style="color:var(--red);font-size:11px;letter-spacing:.2em">MISSION</span><p style="font:500 clamp(20px,2.4vw,28px)/1.25 'Instrument Sans',sans-serif;letter-spacing:-.01em;margin:14px 0 0">Former des créateurs capables de transformer des idées en projets professionnels, en combinant créativité, maîtrise technique, culture visuelle, esprit entrepreneurial et expérience terrain.</p></div></div>
+ <p class="eb" style="margin-top:56px"><b>01</b> Nos piliers</p><div class="steps">${[["Pratique avant tout","Chaque cours est structuré autour de projets concrets."],["Interdisciplinarité","Les 5 classes coexistent et se croisent."],["Excellence professionnelle","Formateurs praticiens actifs, jurys issus de l’industrie."],["Portfolio comme finalité","Chaque apprenant sort avec un portfolio solide."],["Esprit entrepreneurial","Des professionnels capables de lancer leur carrière."]].map(([a,b],i)=>`<div class="step"><span class="num">0${i+1}</span><h3>${a}</h3><p>${b}</p></div>`).join("")}</div>
+ <p class="eb" style="margin-top:56px"><b>02</b> L’écosystème</p><div class="why2">${[["ACADEMY","Formation des talents"],["STUDIOS","Production réelle"],["LABS","Recherche et innovation"],["EVENTS","Rencontres et expositions"],["COMMUNITY","Le réseau des diplômés"]].map(([a,b],i)=>`<div><b>0${i+1} · ${a}</b><span>${b}</span></div>`).join("")}</div>
+ <p class="eb" style="margin-top:56px"><b>03</b> Questions fréquentes</p>${FAQ.map(([q,a])=>`<details class="card faq"><summary><b>${q}</b></summary><p class="mut" style="margin:12px 0 0">${a}</p></details>`).join("")}
+ <p class="eb" style="margin-top:56px"><b>04</b> Vérifier un certificat</p><div class="card row"><input id="vc" placeholder="HA-2026-0001" style="max-width:260px" aria-label="Numéro du certificat"><button class="btn fill" onclick="verif()">Vérifier</button><span class="sm">${esc(S.vr)}</span></div><p class="sm mut" style="margin-top:30px">Contact : artistes.a6studios@gmail.com · Goma, RDC</p></div></section>`}
 
 boot();
 </script>
