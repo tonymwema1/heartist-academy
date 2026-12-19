@@ -20,7 +20,27 @@ async function verif() {
   render();
 }
 function legal() {
-  return `<section class="s1"><div class="in"><h2>Confidentialité et <em>conditions</em></h2><p class="sm mut">Projet de texte à faire valider avant publication.</p><div class="card"><h3>Données collectées</h3><p class="sm mut">Nom, email, numéro WhatsApp, photo de profil et, pour les apprenants, la photo de la preuve de paiement.</p><h3>Utilisation</h3><p class="sm mut">Gérer les inscriptions, les cours, les présences, les notes et la délivrance des certificats. Les données ne sont pas vendues.</p><h3>Accès</h3><p class="sm mut">Seuls l’administration et les formateurs concernés voient les données d’un apprenant. Un apprenant ne voit que les siennes.</p><h3>Vos droits</h3><p class="sm mut">Vous pouvez demander la correction ou la suppression de vos données à artistes.a6studios@gmail.com.</p><h3>Conditions</h3><p class="sm mut">L’accès aux cours est ouvert après validation du paiement. Les séances ne sont pas enregistrées. Un cours est validé selon les conditions publiées par l’académie.</p></div></div></section>`;
+  const bloc = (id, titre, items) =>
+    `<div class="card legalbox" id="${id}"><h2 style="font-size:clamp(24px,3vw,34px)">${titre}</h2>${items
+      .map(
+        ([h, ps]) =>
+          `<h3>${esc(h)}</h3>${(() => {
+            let out = "",
+              ul = false;
+            ps.forEach((t) => {
+              const li = t.startsWith("• ");
+              if (li && !ul) out += "<ul>";
+              if (!li && ul) out += "</ul>";
+              ul = li;
+              out += li ? `<li>${esc(t.slice(2))}</li>` : `<p>${esc(t)}</p>`;
+            });
+            return out + (ul ? "</ul>" : "");
+          })()}`,
+      )
+      .join("")}</div>`;
+  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Informations légales</p><h2>Conditions et <em>confidentialité</em></h2><p class="sm mut">Dernière mise à jour : ${LEGAL_MAJ}</p>
+ <div class="row" style="margin:14px 0 22px"><button class="chip" onclick="document.getElementById('cgu').scrollIntoView({behavior:'smooth'})">Conditions d’utilisation</button><button class="chip" onclick="document.getElementById('priv').scrollIntoView({behavior:'smooth'})">Politique de confidentialité</button></div>
+ ${bloc("cgu", "Conditions <em>d’utilisation</em>", CGU)}${bloc("priv", "Politique de <em>confidentialité</em>", PRIV)}</div></section>`;
 }
 function loginPg() {
   const c = S.classes.find((x) => x.id === S.reg.cls),
@@ -104,7 +124,7 @@ function home() {
    ],
    [
      "Cours en direct",
-     "Les cours se donnent en direct sur Google Meet, avec trois appels de présence à cocher à chaque séance.",
+     "Les cours se donnent en direct, avec trois appels de présence à cocher à chaque séance.",
    ],
    [
      "Devoirs et notes",
