@@ -67,7 +67,7 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 | Les **descriptions des disciplines** | `js/contenu.js`, `DESC` |
 | Les **questions fréquentes** | `js/contenu.js`, `FAQ` |
 | La page **Qui sommes nous** (vision, mission, piliers) | `js/public.js`, fonction `about()` |
-| Les **mentions légales / confidentialité** | `js/public.js`, fonction `legal()` |
+| Les **conditions d'utilisation / politique de confidentialité** | `js/contenu.js`, tableaux `CGU` et `PRIV` (et la date `LEGAL_MAJ`) ; l'affichage est dans `legal()` de `js/public.js` |
 | Les **espaces entre les sections** | `css/theme.css`, règle `.in{… padding …}` |
 | La **taille d'un logo** partenaire | `css/theme.css`, fin du fichier (`.plogos …`) |
 | La **page d'une classe** (frise des cours, places restantes) | `js/public.js`, fonction `classePg()` ; adresse `#classe-visual`, `#classe-cinematic`… (`cslug()`) |
