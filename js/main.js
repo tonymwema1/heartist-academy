@@ -83,6 +83,7 @@ async function boot() {
       S.proj = q.p;
       S.set = q.s;
       S.seats = q.k || {};
+      S.testi = q.q || [];
       S.loaded = true;
     }
   } catch (e) {}

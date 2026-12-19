@@ -72,9 +72,3 @@ const FAQ = [
     "Elle est perdue, mais vous pouvez déclarer une absence à l’avance, et les supports publiés par le formateur restent accessibles.",
   ],
 ];
-
-/* TÉMOIGNAGES — la section n'apparaît sur l'accueil que lorsque cette liste n'est pas vide.
-   Ajoutez un bloc par témoignage, séparé par une virgule. Exemple :
-   { nom: "Aline M.", role: "Apprenante, Visual Arts", texte: "Une phrase de témoignage.", photo: "img/temoignages/aline.jpg" },
-   (photo est facultative : sans photo, ses initiales s'affichent.) */
-const TEMOIGNAGES = [];

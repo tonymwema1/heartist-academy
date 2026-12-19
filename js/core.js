@@ -26,6 +26,7 @@ const S = {
   teachers: [],
   mcs: [],
   proj: [],
+  testi: [],
   seats: {},
   cur: "",
   set: {},
@@ -111,7 +112,7 @@ const fd = (d) =>
   new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
 /* ---------- données ---------- */
 async function loadPublic() {
-  const [c, d, t, m, p, s, k] = await Promise.all([
+  const [c, d, t, m, p, s, k, q] = await Promise.all([
     sb.from("classes").select("*").order("position"),
     sb.from("disciplines").select("*").order("position"),
     sb.from("public_teachers").select("*"),
@@ -119,19 +120,30 @@ async function loadPublic() {
     sb.from("site_projects").select("*").order("position"),
     sb.from("app_settings").select("*"),
     sb.rpc("public_seats"),
+    sb.from("site_testimonials").select("*").order("position"),
   ]);
   S.classes = c.data || [];
   S.discs = d.data || [];
   S.teachers = t.data || [];
   S.mcs = m.data || [];
   S.proj = p.data || [];
+  S.testi = q.data || [];
   S.set = Object.fromEntries((s.data || []).map((x) => [x.key, x.value]));
   S.seats = Object.fromEntries((k.data || []).map((x) => [x.class_id, x.taken]));
   S.loaded = true;
   try {
     localStorage.setItem(
       "hapub",
-      JSON.stringify({ c: S.classes, d: S.discs, t: S.teachers, m: S.mcs, p: S.proj, s: S.set, k: S.seats }),
+      JSON.stringify({
+        c: S.classes,
+        d: S.discs,
+        t: S.teachers,
+        m: S.mcs,
+        p: S.proj,
+        s: S.set,
+        k: S.seats,
+        q: S.testi,
+      }),
     );
   } catch (e) {}
 }

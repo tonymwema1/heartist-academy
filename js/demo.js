@@ -54,6 +54,7 @@ function demoSeed() {
   S.teachers = D.public_teachers;
   S.seats = { [c1.id]: 12 };
   D.masterclasses = JSON.parse(JSON.stringify(S.mcs));
+  D.site_testimonials = JSON.parse(JSON.stringify(S.testi || []));
   D.site_projects = JSON.parse(JSON.stringify(S.proj));
   D.app_settings = Object.entries(S.set).map(([key, value]) => ({ key, value }));
   D.profiles = [

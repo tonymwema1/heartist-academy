@@ -80,7 +80,77 @@ ${S.proj
 <div class="row" style="margin-top:8px"><label class="btn sq" style="cursor:pointer">+ Ajouter des images<input type="file" accept="image/*" multiple hidden onchange="pjImgAdd('${p.id}',this)"></label></div>
 <div class="split" style="margin-top:8px"><div><label class="f">Titre</label><input id="et${p.id}" value="${esc(p.title)}"></div><div><label class="f">Catégorie</label><input id="ec${p.id}" value="${esc(p.category || "")}"></div></div><label class="f">Description</label><textarea id="ed${p.id}" rows="2">${esc(p.description || "")}</textarea><div class="row" style="margin-top:8px"><button class="btn sq fill" onclick="pjSave('${p.id}')">Enregistrer les textes</button></div></div>`;
   })
+  .join("")}${adTesti()}`;
+}
+/* ---------- Témoignages (admin) ---------- */
+function adTesti() {
+  return `<div class="card"><h3>Témoignages</h3><p class="sm mut">Ils apparaissent sur la page d’accueil dès qu’il y en a au moins un. Supprimez l’exemple quand vous avez de vrais témoignages.</p>
+<div class="split"><div><label class="f">Nom</label><input id="tn" placeholder="Ex. Aline M."><label class="f">Rôle (facultatif)</label><input id="tr" placeholder="Ex. Apprenante · Visual Arts"></div><div><label class="f">Témoignage</label><textarea id="tq" rows="4" placeholder="Une ou deux phrases"></textarea></div></div>
+<button class="btn sq fill" style="margin-top:8px" onclick="tsAdd()">Publier le témoignage</button></div>
+${S.testi
+  .map(
+    (t, i) =>
+      `<div class="card"><div class="row sp"><b>${i + 1}. ${esc(t.name)}</b><span class="row"><button class="btn sq" ${i ? "" : "disabled"} onclick="tsMove('${t.id}',-1)" aria-label="Monter">↑</button><button class="btn sq" ${i < S.testi.length - 1 ? "" : "disabled"} onclick="tsMove('${t.id}',1)" aria-label="Descendre">↓</button><button class="btn sq" onclick="tsDel('${t.id}')">Supprimer</button></span></div>
+<div class="split" style="margin-top:8px"><div><label class="f">Nom</label><input id="tn${t.id}" value="${esc(t.name)}"><label class="f">Rôle</label><input id="tr${t.id}" value="${esc(t.role || "")}"></div><div><label class="f">Témoignage</label><textarea id="tq${t.id}" rows="4">${esc(t.quote)}</textarea></div></div>
+<button class="btn sq" style="margin-top:8px" onclick="tsSave('${t.id}')">Enregistrer</button></div>`,
+  )
   .join("")}`;
+}
+async function tsRefresh() {
+  await loadPublic();
+  await loadAdmin();
+  render();
+}
+async function tsAdd() {
+  const n = $("#tn").value.trim(),
+    q = $("#tq").value.trim();
+  if (!n || !q) return toast("Nom et témoignage sont obligatoires.");
+  await admRun(
+    () =>
+      sb.from("site_testimonials").insert({
+        name: n,
+        role: $("#tr").value.trim() || null,
+        quote: q,
+        position: S.testi.length + 1,
+      }),
+    "Témoignage publié.",
+  );
+  tsRefresh();
+}
+async function tsSave(id) {
+  const n = $("#tn" + id).value.trim(),
+    q = $("#tq" + id).value.trim();
+  if (!n || !q) return toast("Nom et témoignage sont obligatoires.");
+  await admRun(
+    () =>
+      sb
+        .from("site_testimonials")
+        .update({ name: n, role: $("#tr" + id).value.trim() || null, quote: q })
+        .eq("id", id),
+    "Témoignage enregistré.",
+  );
+  tsRefresh();
+}
+async function tsMove(id, d) {
+  const i = S.testi.findIndex((x) => x.id === id),
+    j = i + d;
+  if (j < 0 || j >= S.testi.length) return;
+  const a = S.testi[i],
+    b = S.testi[j];
+  await sb
+    .from("site_testimonials")
+    .update({ position: j + 1 })
+    .eq("id", a.id);
+  await sb
+    .from("site_testimonials")
+    .update({ position: i + 1 })
+    .eq("id", b.id);
+  tsRefresh();
+}
+async function tsDel(id) {
+  if (!confirm("Supprimer ce témoignage ?")) return;
+  await admRun(() => sb.from("site_testimonials").delete().eq("id", id), "Témoignage supprimé.");
+  tsRefresh();
 }
 async function pjAdd() {
   const t = $("#pt").value.trim();
@@ -94,16 +164,14 @@ async function pjAdd() {
   btn.textContent = "Envoi des images…";
   try {
     const imgs = await pjUpload(files, 0),
-      { error } = await sb
-        .from("site_projects")
-        .insert({
-          title: t,
-          category: $("#pc").value.trim() || null,
-          description: $("#pd").value.trim(),
-          images: imgs,
-          image_path: imgs[0] || null,
-          position: S.proj.length + 1,
-        });
+      { error } = await sb.from("site_projects").insert({
+        title: t,
+        category: $("#pc").value.trim() || null,
+        description: $("#pd").value.trim(),
+        images: imgs,
+        image_path: imgs[0] || null,
+        position: S.proj.length + 1,
+      });
     if (error) throw error;
     toast("Projet publié.");
     await loadPublic();

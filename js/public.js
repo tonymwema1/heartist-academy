@@ -24,7 +24,7 @@ function legal() {
 }
 function loginPg() {
   const c = S.classes.find((x) => x.id === S.reg.cls),
-    img = c ? cimg(c) : "img/cinematic.jpg";
+    img = c ? cimg(c) : "img/cinematic.jpg?v=3";
   const G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>`;
   return `<section class="s1 lg"><div class="in"><div class="lgrid">
   <div class="lvis" style="background-image:url('${img}')"><div class="lov"><p class="eb" style="color:#fff"><b>●</b> Heartist Academy</p><h2 style="color:#fff;margin:0 0 18px">${c ? esc(lab(c.name)) : "Rejoignez <em>l’académie.</em>"}</h2><ul><li>Cours en direct avec des praticiens</li><li>Devoirs par lien, notes sur 10</li><li>Certificat vérifiable en ligne</li></ul></div></div>
@@ -48,7 +48,7 @@ const cslug = (c) => {
             ? "innovation"
             : String(c.position || c.id);
 };
-const cimg = (c, i) => "img/" + (CIMG.includes(cslug(c)) ? cslug(c) : CIMG[(i || 0) % 5]) + ".jpg";
+const cimg = (c, i) => "img/" + (CIMG.includes(cslug(c)) ? cslug(c) : CIMG[(i || 0) % 5]) + ".jpg?v=3";
 function goClass(slug) {
   S.cur = slug;
   go("classe");
@@ -58,7 +58,7 @@ const stLab = (c) =>
 const rv = (d) => (window.__revPg === S.pg ? "" : `rv${d ? " d" + d : ""}`);
 function home() {
   const hasT = new Set(S.teachers.map((t) => t.id)).size > 0,
-    hasM = typeof TEMOIGNAGES !== "undefined" && TEMOIGNAGES.length > 0,
+    hasM = S.testi.length > 0,
     N = { team: "04", tem: hasT ? "05" : "04" };
   N.why = String(3 + 1 + (hasT ? 1 : 0) + (hasM ? 1 : 0)).padStart(2, "0");
   N.whyC = hasT && !hasM ? "s0" : "s1";
@@ -73,7 +73,7 @@ function home() {
  <h1 class="dx">Formez-vous aux métiers créatifs, <em>depuis Goma.</em></h1>
  <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
  <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div></div>
- <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct · Google Meet</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
+ <div class="himg"><img src="img/cinematic.jpg?v=3" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en ligne</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
  <div class="hstats">${[
    ["500", "Créatifs"],
    ["30", "Formateurs"],
@@ -134,26 +134,12 @@ function home() {
  <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`;
 }
 function courses() {
-  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Ouvrez une classe pour voir ses disciplines et ses formateurs. Chaque discipline est un cours, et le certificat est délivré quand tous les cours de la classe sont validés.</p><div style="height:22px"></div>
+  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Choisissez une classe pour voir ses cours, ses formateurs et les places restantes.</p>
  ${S.classes
    .map((c, ci) => {
-     const o = S.open["c:" + c.id],
-       ds = S.discs.filter((d) => d.class_id === c.id),
+     const n = S.discs.filter((d) => d.class_id === c.id).length,
        [t, k] = stLab(c);
-     return `<div class="card" style="padding:14px"><button class="acc" aria-expanded="${!!o}" onclick="S.open['c:${c.id}']=!S.open['c:${c.id}'];render()"><span class="chead" style="width:100%"><span class="im" style="background-image:url('${cimg(c, ci)}')"></span><span><span class="mono sm" style="color:var(--red)">0${ci + 1}</span><br><b>${esc(lab(c.name))}</b><br><span class="sm mut">${ds.length} discipline${ds.length > 1 ? "s" : ""} · ${FEES(c)}</span></span><span class="row"><span class="pill ${k}">${t === "Ouverte" ? "Inscriptions ouvertes" : t}</span><b style="font-size:22px">${o ? "−" : "+"}</b></span></span></button>
- ${
-   o
-     ? `<div style="margin-top:12px;padding:0 6px">${ds
-         .map((d, i) => {
-           const info = DESC[d.name] || [d.description || "", []],
-             fs = S.teachers.filter((x) => x.discipline_id === d.id);
-           return `<div class="dcard"><span class="num">COURS ${String(i + 1).padStart(2, "0")}</span><div><h3 style="margin:0 0 6px;font-size:22px;font-weight:500">${esc(d.name)}</h3><span class="mut">${esc(info[0])}</span><ul class="sm">${info[1].map((x) => `<li>${esc(x)}</li>`).join("")}</ul><div class="mono mut" style="font-size:10px;letter-spacing:.2em;margin-top:12px;text-transform:uppercase">Formateur${fs.length > 1 ? "s" : ""}</div>${fs.length ? fs.map((f) => `<span class="tchip">${av(pub(f.photo_path), f.full_name)}<span><b>${esc(f.full_name)}</b><small>${esc(f.bio || "")}</small></span></span>`).join("") : "<div class='sm mut' style='margin-top:6px'>À venir</div>"}</div></div>`;
-         })
-         .join(
-           "",
-         )}${c.status === "ouverte" ? `<button class="btn fill" style="margin:14px 8px 6px 0" onclick="go('login','${c.id}')">S’inscrire à cette classe</button>` : ""}<button class="btn" style="margin:14px 0 6px" onclick="goClass('${cslug(c)}')">Page de la classe →</button></div>`
-     : ""
- }</div>`;
+     return `<div class="card" style="padding:14px"><button class="acc" onclick="goClass('${cslug(c)}')"><span class="chead" style="width:100%"><span class="im" style="background-image:url('${cimg(c, ci)}')"></span><span><span class="mono sm" style="color:var(--red)">0${ci + 1}</span><br><b>${esc(lab(c.name))}</b><br><span class="sm mut">${n} discipline${n > 1 ? "s" : ""} · ${FEES(c)}</span></span><span class="row"><span class="pill ${k}">${t === "Ouverte" ? "Inscriptions ouvertes" : t}</span><b style="font-size:22px">→</b></span></span></button></div>`;
    })
    .join("")}</div></section>`;
 }
@@ -252,12 +238,14 @@ function teamHtml(n) {
   ).join("")}</div></div></section>`;
 }
 function temoHtml(n) {
-  if (typeof TEMOIGNAGES === "undefined" || !TEMOIGNAGES.length) return "";
+  if (!S.testi.length) return "";
   return `<section class="s0"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Témoignages</p><h2 class="${rv(1)}">Ils en <em>parlent.</em></h2>
-  <div class="qgrid">${TEMOIGNAGES.map(
-    (q, i) =>
-      `<figure class="qcard ${rv((i % 3) + 1)}"><blockquote>${esc(q.texte)}</blockquote><figcaption>${q.photo ? `<img src="${esc(q.photo)}" alt="" loading="lazy">` : `<span class="av">${esc(ini(q.nom))}</span>`}<span><b>${esc(q.nom)}</b><small>${esc(q.role || "")}</small></span></figcaption></figure>`,
-  ).join("")}</div></div></section>`;
+  <div class="qgrid">${S.testi
+    .map(
+      (q, i) =>
+        `<figure class="qcard ${rv((i % 3) + 1)}"><blockquote>${esc(q.quote)}</blockquote><figcaption>${`<span class="av">${esc(ini(q.name))}</span>`}<span><b>${esc(q.name)}</b><small>${esc(q.role || "")}</small></span></figcaption></figure>`,
+    )
+    .join("")}</div></div></section>`;
 }
 
 /* ---------- Page d'une classe ---------- */
