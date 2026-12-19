@@ -204,6 +204,15 @@ table th{background:transparent}
 .pth span i{font:500 9px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;font-style:normal}.pth button{background:rgba(255,255,255,.9);border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:13px;line-height:1;color:var(--ink)}.pth button:hover{background:var(--red);color:#fff}
 .pform{max-width:560px}
 
+/* partenaires */
+.partners .in{padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(36px,6vw,72px)}
+.plogos{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:repeat(6,1fr);align-items:center;margin-top:34px}
+.plogos span{display:flex;align-items:center;justify-content:center;height:84px;padding:10px 6px;border:1px solid var(--b2);border-radius:18px;background:#fff;transition:border-color .3s,transform .4s,box-shadow .3s}
+.plogos span:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(221,51,60,.45)}
+.plogos img{max-height:46px;max-width:82%;width:auto;height:auto;opacity:.82;transition:opacity .3s}.plogos span:hover img{opacity:1}
+@media(max-width:900px){.plogos{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.plogos{grid-template-columns:repeat(2,1fr)}.plogos span{height:76px}}
+
 </style>
 </head>
 <body>
@@ -671,6 +680,8 @@ function home(){
  <section class="s1"><div class="in"><p class="eb ${rv()}"><b>03</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length?`<div class="pgrid">${S.proj.map((p,i)=>pjCard(p,i)).join("")}</div>`:`<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
  <section class="s0"><div class="in"><p class="eb ${rv()}"><b>04</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
  <div class="why2">${[["ACADEMY","Formation et développement des talents créatifs"],["STUDIOS","Production de projets professionnels réels"],["LABS","Recherche, expérimentation et innovation"],["EVENTS","Conférences, expositions et rencontres"]].map(([a,b],i)=>`<div class="${rv(i+1)}"><b>0${i+1} · ${a}</b><span>${b}</span></div>`).join("")}</div></div></section>
+ <section class="s0 partners"><div class="in"><p class="eb ${rv()}"><b>05</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
+ <div class="plogos">${["A6 Studio","Story Zetu","GAARJ Organisation","Musiko na Kipaji","Partenaire","Zik+ TV"].map((n,i)=>`<span class="${rv(i%4+1)}"><img src="img/partners/p${i+1}-dark.svg" alt="${n}"></span>`).join("")}</div></div></section>
  <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`}
 function courses(){
  return`<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Ouvrez une classe pour voir ses disciplines et ses formateurs. Chaque discipline est un cours, et le certificat est délivré quand tous les cours de la classe sont validés.</p><div style="height:22px"></div>
