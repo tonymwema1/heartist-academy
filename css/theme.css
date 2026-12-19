@@ -9,6 +9,9 @@
   --ghost: #cfd2d9;
   --band: #15161a;
   --bandink: #fff;
+  --surf: #ffffff;
+  --hdr: rgba(255, 255, 255, 0.86);
+  --heroend: #fbf3f3;
   color-scheme: light;
 }
 html {
@@ -32,7 +35,7 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #fff;
+  background: var(--surf);
 }
 ::-webkit-scrollbar-thumb {
   background: #d4d6dc;
@@ -87,7 +90,7 @@ h3 {
 }
 /* en-tête */
 header {
-  background: rgba(255, 255, 255, 0.86);
+  background: var(--hdr);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   justify-content: space-between;
@@ -169,7 +172,7 @@ header {
   letter-spacing: 0.01em;
   transition: all 0.3s;
   background: transparent;
-  border: 1px solid #cfd2d9;
+  border: 1px solid var(--ghost);
   color: var(--ink);
 }
 .btn:hover {
@@ -188,7 +191,7 @@ header {
 }
 .btn.red {
   background: transparent;
-  border-color: #cfd2d9;
+  border-color: var(--ghost);
 }
 .btn.sq {
   padding: 8px 16px;
@@ -196,13 +199,13 @@ header {
   font-size: 13px;
 }
 .btn:disabled:hover {
-  border-color: #cfd2d9;
+  border-color: var(--ghost);
   transform: none;
   box-shadow: none;
 }
 /* cartes, champs, pastilles (espaces connectés) */
 .card {
-  background: #fff;
+  background: var(--surf);
   border: 1px solid var(--b2);
   border-radius: 18px;
   padding: 20px;
@@ -212,7 +215,7 @@ header {
   box-shadow: 0 1px 2px rgba(20, 22, 30, 0.04);
 }
 .s1 .card {
-  background: #fff;
+  background: var(--surf);
 }
 .s0 {
   background: var(--b0);
@@ -238,7 +241,7 @@ textarea:focus {
 .s1 input,
 .s1 select,
 .s1 textarea {
-  background: #fff;
+  background: var(--surf);
 }
 .chip {
   border-color: var(--b2);
@@ -314,7 +317,7 @@ th {
 /* hero */
 .hero2 {
   position: relative;
-  background: linear-gradient(180deg, #fff, #fbf3f3 120%);
+  background: linear-gradient(180deg, var(--b0), var(--heroend) 120%);
   overflow: hidden;
 }
 .hero2:before {
@@ -358,7 +361,7 @@ th {
   position: absolute;
   left: 16px;
   bottom: 16px;
-  background: #fff;
+  background: var(--surf);
   color: var(--ink);
   font:
     500 11px "JetBrains Mono",
@@ -456,7 +459,7 @@ th {
 .mq {
   overflow: hidden;
   border-block: 1px solid var(--b2);
-  background: #fff;
+  background: var(--surf);
   padding: 18px 0;
   white-space: nowrap;
 }
@@ -759,7 +762,7 @@ th {
   overflow: hidden;
   text-align: center;
   border-top: 1px solid var(--b2);
-  background: radial-gradient(ellipse at 50% 120%, rgba(221, 51, 60, 0.16), transparent 62%), #fff;
+  background: radial-gradient(ellipse at 50% 120%, rgba(221, 51, 60, 0.16), transparent 62%), var(--surf);
 }
 .cta2 .dx {
   font-size: clamp(2.2rem, 6.4vw, 6rem);
@@ -968,7 +971,7 @@ footer {
   margin-top: 12px;
   border: 1px solid var(--b2);
   border-radius: 20px;
-  background: #fff;
+  background: var(--surf);
   transition:
     border-color 0.3s,
     transform 0.4s,
@@ -1088,7 +1091,7 @@ details.faq[open] summary:after {
   color: #fff;
 }
 .btn:not(.fill) {
-  background: #fff;
+  background: var(--surf);
 }
 .btn.fill {
   background: var(--red);
@@ -1123,7 +1126,7 @@ table th {
   border: 1px solid var(--b2);
   border-radius: 22px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surf);
   cursor: pointer;
   font: inherit;
   color: var(--ink);
@@ -1158,7 +1161,7 @@ table th {
   position: absolute;
   top: 14px;
   right: 14px;
-  background: #fff;
+  background: var(--surf);
   font:
     500 11px "JetBrains Mono",
     monospace;
@@ -1171,7 +1174,7 @@ table th {
 .pcard .pb {
   display: block;
   padding: 18px 20px 22px;
-  background: #fff;
+  background: var(--surf);
   position: relative;
 }
 .pcard .pb small {
@@ -1342,7 +1345,7 @@ table th {
   padding: 10px 6px;
   border: 1px solid var(--b2);
   border-radius: 18px;
-  background: #fff;
+  background: var(--surf);
   transition:
     border-color 0.3s,
     transform 0.4s,
@@ -1452,7 +1455,7 @@ table th {
   border: 1px solid var(--b2);
   border-radius: 20px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surf);
   box-shadow: 0 20px 40px -30px rgba(20, 22, 30, 0.35);
   margin-top: -64px;
   position: relative;
@@ -1527,7 +1530,7 @@ table th {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surf);
   border: 2px solid var(--red);
   display: grid;
   place-items: center;
@@ -1540,7 +1543,7 @@ table th {
   padding: 22px 24px;
   border: 1px solid var(--b2);
   border-radius: 20px;
-  background: #fff;
+  background: var(--surf);
   transition:
     border-color 0.3s,
     box-shadow 0.3s;
@@ -1585,7 +1588,7 @@ table th {
   margin-top: 34px;
 }
 .tcard {
-  background: #fff;
+  background: var(--surf);
   border: 1px solid var(--b2);
   border-radius: 22px;
   overflow: hidden;
@@ -1666,7 +1669,7 @@ table th {
   padding: 26px;
   border: 1px solid var(--b2);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surf);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1789,7 +1792,7 @@ table th {
   max-width: 760px;
 }
 .wstats div {
-  background: #fff;
+  background: var(--surf);
   border: 1px solid var(--b2);
   border-radius: 16px;
   padding: 14px 16px;
@@ -1836,9 +1839,9 @@ table th {
 .empty {
   text-align: center;
   padding: 34px 20px;
-  border: 1.5px dashed #cfd2d9;
+  border: 1.5px dashed var(--ghost);
   border-radius: 20px;
-  background: #fff;
+  background: var(--surf);
 }
 .empty span {
   display: grid;
@@ -1875,7 +1878,7 @@ table th {
   border: 1px solid var(--b2);
   border-radius: 28px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surf);
   box-shadow: 0 40px 80px -40px rgba(20, 22, 30, 0.35);
   max-width: 1000px;
   margin: 0 auto;
@@ -1987,7 +1990,7 @@ table th {
 
 /* ===== Cartes de classes (accueil) : cadre rouge fin, photo arrondie, panneau sombre ===== */
 .cgrid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
-.ccard { aspect-ratio: 4/5; padding: 11px; border: 1.5px solid #d9474f; border-radius: 34px; background: #fff; justify-content: flex-end; }
+.ccard { aspect-ratio: 4/5; padding: 11px; border: 1.5px solid #d9474f; border-radius: 34px; background: var(--surf); justify-content: flex-end; }
 .ccard:after { display: none; }
 .ccard .im { inset: 11px; border-radius: 24px; background-size: cover; background-position: center top; }
 .ccard:hover { border-color: var(--red); box-shadow: 0 24px 40px -22px rgba(221, 51, 60, .55); }
@@ -1997,7 +2000,7 @@ table th {
 .cn { display: inline-flex; align-items: center; gap: 8px; color: #ef565d; font: 800 12px "Instrument Sans", "DM Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .cn i { width: 8px; height: 8px; border-radius: 50%; background: #ef565d; }
 .cst { padding: 9px 20px; border-radius: 999px; background: var(--red); color: #fff; font: 700 12px "DM Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-.cst:not(.ok) { background: #fff; color: var(--ink); }
+.cst:not(.ok) { background: #fff; color: #15161a; }
 @media (max-width: 600px) {
   .cgrid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .ccard { padding: 7px; border-radius: 22px; }
@@ -2037,7 +2040,7 @@ table th {
 
 /* ===== Écosystème (Qui sommes nous) ===== */
 .ecogrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 30px; }
-.eco { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 28px 24px 26px; background: #fff; border: 1px solid var(--b2); border-radius: 22px; box-shadow: 0 1px 2px rgba(20, 22, 30, .04); transition: transform .3s, border-color .3s, box-shadow .3s; }
+.eco { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 28px 24px 26px; background: var(--surf); border: 1px solid var(--b2); border-radius: 22px; box-shadow: 0 1px 2px rgba(20, 22, 30, .04); transition: transform .3s, border-color .3s, box-shadow .3s; }
 .eco:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 22px 36px -24px rgba(221, 51, 60, .5); }
 .eco .en { font: 500 12px "JetBrains Mono", monospace; color: var(--red); letter-spacing: .14em; }
 .eco b { font: 400 clamp(24px, 2.6vw, 32px) / 1.05 "Archivo Black", "Instrument Sans", sans-serif; letter-spacing: .005em; color: var(--ink); }
@@ -2050,3 +2053,42 @@ table th {
 .ecogrid { gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .ecogrid .eco { margin: 0; min-width: 0; border-right: 1px solid var(--b2); border-bottom: 1px solid var(--b2); }
 .eco b { font-size: clamp(19px, 1.85vw, 26px); overflow-wrap: anywhere; }
+
+/* ===== Survol des cartes de l'écosystème : contour complet ===== */
+.ecogrid .eco:hover { border-color: var(--red); }
+.cgrid.c4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 980px) { .cgrid.c4 { grid-template-columns: repeat(2, 1fr); } }
+.tphoto { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+
+/* ===== Bouton de thème ===== */
+#nav .tbtn { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--ghost); background: var(--surf); color: var(--ink); font-size: 17px; line-height: 1; cursor: pointer; transition: border-color .3s, transform .3s; }
+#nav .tbtn:hover { border-color: var(--red); transform: rotate(18deg); }
+
+/* ===== THÈME SOMBRE (noir et rouge) ===== */
+html[data-theme="dark"] {
+  --b0: #0d0e11;
+  --b1: #14151a;
+  --b2: #262830;
+  --ink: #f3f4f6;
+  --mut: #a3a9b6;
+  --red: #e8363f;
+  --ghost: #3a3d47;
+  --band: #1b1d23;
+  --bandink: #f3f4f6;
+  --surf: #181a1f;
+  --hdr: rgba(13, 14, 17, 0.86);
+  --heroend: #1a1013;
+  color-scheme: dark;
+}
+html[data-theme="dark"] ::selection { color: #fff; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3d47; }
+html[data-theme="dark"] .pill.hot { background: rgba(232, 54, 63, 0.16); }
+html[data-theme="dark"] .pill.ok { background: rgba(18, 160, 92, 0.16); }
+html[data-theme="dark"] .pcard .pim.empty { background: linear-gradient(135deg, #1d1f25, #272a32); }
+html[data-theme="dark"] .plogos img { filter: invert(1) brightness(1.15); }
+html[data-theme="dark"] .ccard { border-color: #8f2e34; }
+html[data-theme="dark"] .hero2 .himg { box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8); }
+html[data-theme="dark"] .lgrid, html[data-theme="dark"] .facts { box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8); }
+html[data-theme="dark"] .btn:not(.fill):hover { background: var(--b2); }
+html[data-theme="dark"] .modal { background: rgba(0, 0, 0, 0.7); }
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: var(--b1); color: var(--ink); border-color: var(--ghost); }
