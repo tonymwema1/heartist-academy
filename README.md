@@ -70,6 +70,14 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 | Les **mentions légales / confidentialité** | `js/public.js`, fonction `legal()` |
 | Les **espaces entre les sections** | `css/theme.css`, règle `.in{… padding …}` |
 | La **taille d'un logo** partenaire | `css/theme.css`, fin du fichier (`.plogos …`) |
+| La **page d'une classe** (frise des cours, places restantes) | `js/public.js`, fonction `classePg()` ; adresse `#classe-visual`, `#classe-cinematic`… (`cslug()`) |
+| Les **témoignages** de l'accueil | `js/contenu.js`, tableau `TEMOIGNAGES` (la section reste cachée tant qu'il est vide) |
+| La section **Les formateurs** de l'accueil | Automatique : apparaît dès qu'un formateur est validé avec une discipline (`teamHtml()` dans `js/public.js`) |
+| L'**aperçu WhatsApp / Google** (image, titre) | `index.html` (balises `og:`) et l'image `img/og.jpg` ; WhatsApp garde l'ancien aperçu quelques heures |
+| Le **logo / favicon** | `img/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png` |
+| Le **bouton S'inscrire fixe** sur mobile | `js/public.js`, fonction `ctaBar()` ; style `#ctabar` dans `css/theme.css` |
+| L'**en-tête de bienvenue** des espaces connectés | `welcomeHd()` dans `js/core.js` ; chiffres dans `learnerHd()`, `teacherHd()`, `adminHd()` |
+| La **page de connexion** | `js/public.js`, fonction `loginPg()` |
 | Le menu du haut | `js/main.js`, fonction `render()` |
 | Les **règles de présence / notes** côté affichage | `js/formateur.js`, `js/apprenant.js` (les règles de calcul sont dans la base, voir §5) |
 | Le numéro WhatsApp, les **Top projets**, les masterclasses, les classes (prix, places, ouverture) | **Pas dans le code** : espace Administration du site |
