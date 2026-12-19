@@ -212,6 +212,7 @@ table th{background:transparent}
 .plogos img{max-height:46px;max-width:82%;width:auto;height:auto;opacity:.82;transition:opacity .3s}.plogos span:hover img{opacity:1}
 @media(max-width:900px){.plogos{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:480px){.plogos{grid-template-columns:repeat(2,1fr)}.plogos span{height:76px}}
+.plogos span:nth-child(1) img,.plogos span:nth-child(6) img{max-height:34px;max-width:66%}
 
 </style>
 </head>
@@ -681,7 +682,7 @@ function home(){
  <section class="s0"><div class="in"><p class="eb ${rv()}"><b>04</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
  <div class="why2">${[["ACADEMY","Formation et développement des talents créatifs"],["STUDIOS","Production de projets professionnels réels"],["LABS","Recherche, expérimentation et innovation"],["EVENTS","Conférences, expositions et rencontres"]].map(([a,b],i)=>`<div class="${rv(i+1)}"><b>0${i+1} · ${a}</b><span>${b}</span></div>`).join("")}</div></div></section>
  <section class="s0 partners"><div class="in"><p class="eb ${rv()}"><b>05</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
- <div class="plogos">${["A6 Studio","Story Zetu","GAARJ Organisation","Musiko na Kipaji","Partenaire","Zik+ TV"].map((n,i)=>`<span class="${rv(i%4+1)}"><img src="img/partners/p${i+1}-dark.svg" alt="${n}"></span>`).join("")}</div></div></section>
+ <div class="plogos">${["A6 Studio","Story Zetu","GAARJ Organisation","Musiko na Kipaji","Inuwa Builders","Zik+ TV"].map((n,i)=>`<span class="${rv(i%4+1)}"><img src="img/partners/p${i+1}-dark.svg" alt="${n}"></span>`).join("")}</div></div></section>
  <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`}
 function courses(){
  return`<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Ouvrez une classe pour voir ses disciplines et ses formateurs. Chaque discipline est un cours, et le certificat est délivré quand tous les cours de la classe sont validés.</p><div style="height:22px"></div>
