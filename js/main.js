@@ -1,0 +1,107 @@
+/* CHEF D'ORCHESTRE — render() redessine la page ; boot() démarre le site. Chargé en dernier. */
+
+/* ---------- coque du site ---------- */
+function render() {
+  const L = [
+      ["home", "Accueil"],
+      ["courses", "Explorer les cours"],
+      ["master", "Masterclasses"],
+      ["about", "Qui sommes nous"],
+    ],
+    logged = !!S.session;
+  $("#nav").innerHTML =
+    L.map(
+      ([k, l]) =>
+        `<a href="#${k}" class="${S.pg === k ? "on" : ""}" onclick="go('${k}');return false">${l}</a>`,
+    ).join("") +
+    (logged
+      ? `<a href="#dash" class="r ${S.pg === "dash" ? "on" : ""}" onclick="go('dash');return false">Mon espace</a><a href="#" onclick="logout();return false">Se déconnecter</a>`
+      : `<a href="#login" class="r ${S.pg === "login" ? "on" : ""}" onclick="go('login');return false">Se connecter</a>`);
+  $("#nav").className = S.menu ? "open" : "";
+  $("#burger").setAttribute("aria-expanded", S.menu);
+  const act = document.activeElement,
+    id = act && act.id,
+    pos = act && act.selectionStart;
+  $("#app").innerHTML = !S.loaded
+    ? `<section class="s1"><div class="in"><p class="mut">Chargement…</p></div></section>`
+    : (
+        {
+          home,
+          courses,
+          master,
+          about,
+          legal,
+          demo: demoPg,
+          login: loginPg,
+          dash,
+          signup: () => (S.session ? dash() : loginPg()),
+        }[S.pg] || home
+      )();
+  if (DEMO.on && S.pg !== "demo") $("#app").insertAdjacentHTML("afterbegin", demoBar());
+  $("#foot").innerHTML = footHtml();
+  if (typeof reveal === "function") requestAnimationFrame(reveal);
+  const wa = (S.set.whatsapp || "").replace(/\D/g, "");
+  $("#wa").style.display = wa ? "" : "none";
+  if (wa) $("#wa").href = "https://wa.me/" + wa;
+  let t = $("#toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    t.className = "toast";
+    t.setAttribute("role", "status");
+    document.body.appendChild(t);
+  }
+  t.textContent = S.toast;
+  t.style.display = S.toast ? "" : "none";
+  if (id) {
+    const e = document.getElementById(id);
+    if (e && e !== act) {
+      e.focus();
+      try {
+        e.setSelectionRange(pos, pos);
+      } catch (_) {}
+    }
+  }
+}
+async function boot() {
+  const fromOAuth = location.search.includes("code=") || location.hash.includes("access_token");
+  const h = location.hash.replace("#", "");
+  if (["home", "courses", "master", "about", "legal", "login", "dash"].includes(h)) S.pg = h;
+  try {
+    const q = JSON.parse(localStorage.getItem("hapub") || "null");
+    if (q) {
+      S.classes = q.c;
+      S.discs = q.d;
+      S.teachers = q.t;
+      S.mcs = q.m;
+      S.proj = q.p;
+      S.set = q.s;
+      S.loaded = true;
+    }
+  } catch (e) {}
+  if (h === "demo") {
+    await startDemo();
+    return;
+  }
+  render();
+  await Promise.all([loadPublic(), loadMe()]);
+  if (S.session && (h === "" || h === "login" || fromOAuth)) S.pg = "dash";
+  render();
+  if (S.me?.role === "admin") loadAdmin();
+  sb.auth.onAuthStateChange(async (ev) => {
+    if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") {
+      const was = S.me?.id;
+      await loadMe();
+      if (S.me?.id !== was) {
+        T.ready = false;
+        T.loading = false;
+        L.ready = false;
+        L.loading = false;
+      }
+      if (S.me?.role === "admin" && !S.adm.ready) loadAdmin();
+      render();
+    }
+  });
+}
+
+boot();

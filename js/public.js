@@ -1,0 +1,216 @@
+/* PAGES PUBLIQUES — accueil, explorer les cours, masterclasses, qui sommes nous, mentions légales,
+   page de connexion, pied de page et animations d'apparition. */
+
+async function mcLink(id) {
+  const { data, error } = await sb.rpc("masterclass_link", { p_id: id });
+  if (error) return toast(error.message);
+  if (!S.session) return toast("Connectez-vous pour rejoindre.");
+  if (!data) return toast("Le lien n’est pas encore disponible.");
+  window.open(data, "_blank", "noopener");
+}
+async function verif() {
+  const v = $("#vc").value.trim();
+  if (!v) return;
+  const { data, error } = await sb.rpc("verify_certificate", { p_number: v });
+  S.vr = error
+    ? error.message
+    : data && data[0]
+      ? `Certificat valide : ${data[0].full_name}, ${lab(data[0].class_name)}, délivré le ${new Date(data[0].delivered_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`
+      : "Aucun certificat avec ce numéro.";
+  render();
+}
+function legal() {
+  return `<section class="s1"><div class="in"><h2>Confidentialité et <em>conditions</em></h2><p class="sm mut">Projet de texte à faire valider avant publication.</p><div class="card"><h3>Données collectées</h3><p class="sm mut">Nom, email, numéro WhatsApp, photo de profil et, pour les apprenants, la photo de la preuve de paiement.</p><h3>Utilisation</h3><p class="sm mut">Gérer les inscriptions, les cours, les présences, les notes et la délivrance des certificats. Les données ne sont pas vendues.</p><h3>Accès</h3><p class="sm mut">Seuls l’administration et les formateurs concernés voient les données d’un apprenant. Un apprenant ne voit que les siennes.</p><h3>Vos droits</h3><p class="sm mut">Vous pouvez demander la correction ou la suppression de vos données à artistes.a6studios@gmail.com.</p><h3>Conditions</h3><p class="sm mut">L’accès aux cours est ouvert après validation du paiement. Les séances ne sont pas enregistrées. Un cours est validé selon les conditions publiées par l’académie.</p></div></div></section>`;
+}
+function loginPg() {
+  return `<section class="s1"><div class="in"><div class="card" style="max-width:420px;margin:auto"><h2>Commence <em>ici</em></h2><p class="sm mut">Aucun mot de passe à retenir : vous vous connectez avec votre compte Google. Si c’est votre première visite, vous compléterez ensuite votre inscription.</p><button class="btn fill" style="width:100%" onclick="login()">Continuer avec Google</button></div></div></section>`;
+}
+
+/* ===================== Interface A6 : accueil, cours, pied de page ===================== */
+const A6 = "https://www.a6studioinc.com/";
+const CIMG = ["visual", "cinematic", "sonic", "stage", "innovation"];
+const cimg = (c, i) => {
+  const n = lab(c.name).toLowerCase();
+  let k = /visual/.test(n)
+    ? "visual"
+    : /cinema/.test(n)
+      ? "cinematic"
+      : /sonic/.test(n)
+        ? "sonic"
+        : /stage|env/.test(n)
+          ? "stage"
+          : /innov/.test(n)
+            ? "innovation"
+            : CIMG[(typeof i === "number" ? i : 0) % 5];
+  return "img/" + k + ".jpg";
+};
+const stLab = (c) =>
+  c.status === "ouverte" ? ["Ouverte", "ok"] : c.status === "fermee" ? ["Complet", ""] : ["Bientôt", ""];
+const rv = (d) => (window.__revPg === S.pg ? "" : `rv${d ? " d" + d : ""}`);
+function home() {
+  const cl = S.classes,
+    nd = S.discs.length,
+    cap = (cl.find((c) => c.status === "ouverte") || cl[0] || {}).capacity || 50;
+  const marq = S.discs.map((d) => `<span>${esc(d.name)}</span>`).join("");
+  return `<section class="hero2"><div class="hin"><div class="htxt">
+ <p class="eb"><b>●</b> Académie des industries créatives · Goma, RDC</p>
+ <h1 class="dx">Formez-vous aux métiers créatifs, <em>depuis Goma.</em></h1>
+ <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
+ <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div></div>
+ <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct · Google Meet</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
+ <div class="hstats">${[
+   ["500", "Créatifs"],
+   ["30", "Formateurs"],
+   ["10", "Disciplines"],
+   ["6", "Structures"],
+   ["150", "Projets"],
+   ["50", "Masterclasses"],
+ ]
+   .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`)
+   .join("")}</div></div>
+ </div></section>
+ <div class="mq" aria-hidden="true"><div class="mq-track">${marq}${marq}</div></div>
+ <section class="s0"><div class="in"><p class="eb ${rv()}"><b>01</b> Les classes</p><h2 class="${rv(1)}">5 classes, <em>un métier</em> à chaque fois.</h2><p class="lead ${rv(2)}">Chaque classe regroupe les disciplines les plus proches par leur nature, leurs outils et leurs débouchés professionnels.</p>
+ <div class="cgrid">${cl
+   .map((c, i) => {
+     const [t, k] = stLab(c),
+       n = S.discs.filter((d) => d.class_id === c.id).length;
+     return `<button class="ccard ${rv((i % 4) + 1)}" onclick="S.open['c:${c.id}']=true;go('courses')"><span class="im" style="background-image:url('${cimg(c, i)}')"></span><span class="n">0${i + 1}</span><span class="pill st ${k}">${t}</span><h3>${esc(lab(c.name))}</h3><small>${n} discipline${n > 1 ? "s" : ""} · ${FEES(c)}</small><span class="go">Voir la classe</span></button>`;
+   })
+   .join("")}</div></div></section>
+ <section class="s1"><div class="in"><p class="eb ${rv()}"><b>02</b> Comment ça marche</p><h2 class="${rv(1)}">De l’inscription <em>au certificat.</em></h2>
+ <div class="steps">${[
+   [
+     "Inscription",
+     "Choisissez votre classe, envoyez votre photo et la preuve de paiement. L’équipe valide votre dossier.",
+   ],
+   [
+     "Cours en direct",
+     "Les cours se donnent en direct sur Google Meet, avec trois appels de présence à cocher à chaque séance.",
+   ],
+   [
+     "Devoirs et notes",
+     "Rendez vos devoirs par lien, recevez votre note sur 10 et les retours de votre formateur.",
+   ],
+   [
+     "Certificat",
+     "Quand tous les cours de votre classe sont validés, votre certificat est délivré et vérifiable en ligne.",
+   ],
+ ]
+   .map(
+     ([t, p], i) =>
+       `<div class="step ${rv(i + 1)}"><span class="num">0${i + 1}</span><h3>${t}</h3><p>${p}</p></div>`,
+   )
+   .join("")}</div></div></section>
+ <section class="s1"><div class="in"><p class="eb ${rv()}"><b>03</b> À la une</p><h2 class="${rv(1)}"><em>Top</em> projets</h2>${S.proj.length ? `<div class="pgrid">${S.proj.map((p, i) => pjCard(p, i)).join("")}</div>` : `<p class="mut ${rv()}">Les projets d’élèves à la une seront publiés ici.</p>`}</div></section>
+ <section class="s0"><div class="in"><p class="eb ${rv()}"><b>04</b> Pourquoi Heartist</p><h2 class="${rv(1)}" style="max-width:20ch">Une académie, <em>et bien plus.</em></h2><p class="lead ${rv(2)}">Nous concevons des expériences d’apprentissage immersives, numériques et hybrides, en partenariat avec des structures de la région, d’ailleurs et des marques qui façonnent la culture locale et globale.</p>
+ <div class="why2">${[
+   ["ACADEMY", "Formation et développement des talents créatifs"],
+   ["STUDIOS", "Production de projets professionnels réels"],
+   ["LABS", "Recherche, expérimentation et innovation"],
+   ["EVENTS", "Conférences, expositions et rencontres"],
+ ]
+   .map(([a, b], i) => `<div class="${rv(i + 1)}"><b>0${i + 1} · ${a}</b><span>${b}</span></div>`)
+   .join("")}</div></div></section>
+ <section class="s0 partners"><div class="in"><p class="eb ${rv()}"><b>05</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
+ <div class="plogos">${["A6 Studio", "Story Zetu", "GAARJ Organisation", "Musiko na Kipaji", "Inuwa Builders", "Zik+ TV"].map((n, i) => `<span class="${rv((i % 4) + 1)}"><img src="img/partners/p${i + 1}-dark.svg" alt="${n}"></span>`).join("")}</div></div></section>
+ <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`;
+}
+function courses() {
+  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Ouvrez une classe pour voir ses disciplines et ses formateurs. Chaque discipline est un cours, et le certificat est délivré quand tous les cours de la classe sont validés.</p><div style="height:22px"></div>
+ ${S.classes
+   .map((c, ci) => {
+     const o = S.open["c:" + c.id],
+       ds = S.discs.filter((d) => d.class_id === c.id),
+       [t, k] = stLab(c);
+     return `<div class="card" style="padding:14px"><button class="acc" aria-expanded="${!!o}" onclick="S.open['c:${c.id}']=!S.open['c:${c.id}'];render()"><span class="chead" style="width:100%"><span class="im" style="background-image:url('${cimg(c, ci)}')"></span><span><span class="mono sm" style="color:var(--red)">0${ci + 1}</span><br><b>${esc(lab(c.name))}</b><br><span class="sm mut">${ds.length} discipline${ds.length > 1 ? "s" : ""} · ${FEES(c)}</span></span><span class="row"><span class="pill ${k}">${t === "Ouverte" ? "Inscriptions ouvertes" : t}</span><b style="font-size:22px">${o ? "−" : "+"}</b></span></span></button>
+ ${
+   o
+     ? `<div style="margin-top:12px;padding:0 6px">${ds
+         .map((d, i) => {
+           const info = DESC[d.name] || [d.description || "", []],
+             fs = S.teachers.filter((x) => x.discipline_id === d.id);
+           return `<div class="dcard"><span class="num">COURS ${String(i + 1).padStart(2, "0")}</span><div><h3 style="margin:0 0 6px;font-size:22px;font-weight:500">${esc(d.name)}</h3><span class="mut">${esc(info[0])}</span><ul class="sm">${info[1].map((x) => `<li>${esc(x)}</li>`).join("")}</ul><div class="mono mut" style="font-size:10px;letter-spacing:.2em;margin-top:12px;text-transform:uppercase">Formateur${fs.length > 1 ? "s" : ""}</div>${fs.length ? fs.map((f) => `<span class="tchip">${av(pub(f.photo_path), f.full_name)}<span><b>${esc(f.full_name)}</b><small>${esc(f.bio || "")}</small></span></span>`).join("") : "<div class='sm mut' style='margin-top:6px'>À venir</div>"}</div></div>`;
+         })
+         .join(
+           "",
+         )}${c.status === "ouverte" ? `<button class="btn fill" style="margin:14px 0 6px" onclick="go('login')">S’inscrire à cette classe</button>` : ""}</div>`
+     : ""
+ }</div>`;
+   })
+   .join("")}</div></section>`;
+}
+function footHtml() {
+  const wa = (S.set.whatsapp || "").replace(/\D/g, "");
+  return `<div class="fgrid"><div><a class="brand" href="#home" onclick="go('home');return false" style="margin-bottom:14px"><i></i><span><b>Heartist Academy</b><small>Goma · RDC</small></span></a><p class="sm" style="max-width:42ch;margin:0">La première académie dédiée aux métiers des industries créatives et du multimédia à Goma.</p></div>
+ <div><b>Explorer</b><a href="#courses" onclick="go('courses');return false">Les cours</a><a href="#master" onclick="go('master');return false">Masterclasses</a><a href="#about" onclick="go('about');return false">Qui sommes nous</a><a href="#login" onclick="go('login');return false">Se connecter</a></div>
+ <div><b>Contact</b>${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<a href="${A6}" target="_blank" rel="noopener">A6 Studio Inc</a><a href="#legal" onclick="go('legal');return false">Confidentialité et conditions</a></div></div>
+ <div class="fbot"><span>© ${new Date().getFullYear()} HEARTIST ACADEMY</span><span>UN PROJET A6 STUDIO INC</span></div>`;
+}
+let _io = null;
+function reveal() {
+  window.__revPg = S.pg;
+  const els = [...document.querySelectorAll(".rv:not(.in2)")];
+  if (!els.length) return;
+  if (!("IntersectionObserver" in window)) {
+    els.forEach((e) => e.classList.add("in2"));
+    return;
+  }
+  if (!_io)
+    _io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in2");
+            _io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+  els.forEach((e) => _io.observe(e));
+}
+/* ---- Masterclasses ---- */
+function master() {
+  const up = S.mcs.filter((m) => new Date(m.starts_at) >= new Date(Date.now() - 6 * 3600e3)),
+    pa = S.mcs.filter((m) => !up.includes(m)).reverse();
+  const jb = (m) => {
+    const t = new Date(m.starts_at).getTime();
+    if (Date.now() < t - 300000) {
+      const o = new Date(t - 300000);
+      return `<button class="btn sq" disabled>Ouvre le ${o.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} à ${o.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h")}</button>`;
+    }
+    return `<button class="btn sq fill" onclick="mcLink('${m.id}')">Rejoindre</button>`;
+  };
+  const dt = (m) => {
+    const d = new Date(m.starts_at);
+    return `<div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</span><small>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h")}</small></div>`;
+  };
+  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Rencontres</p><h2><em>Master</em>classes</h2><p class="lead">Sessions thématiques avec des professionnels, ouvertes au public. Le lien devient actif 5 minutes avant le début.</p>
+ <p class="eb" style="margin-top:44px"><b>01</b> À venir</p>${up.map((m) => `<div class="mc">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "Intervenant à confirmer")}</span></div>${jb(m)}</div>`).join("") || "<p class='mut'>Aucune masterclass programmée pour le moment.</p>"}
+ <p class="eb" style="margin-top:44px"><b>02</b> Déjà réalisées</p>${pa.map((m) => `<div class="mc past">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "")}</span></div><span class="pill">Terminée</span></div>`).join("") || "<p class='mut sm'>Aucune pour le moment.</p>"}</div></section>`;
+}
+/* ---- Qui sommes nous ---- */
+function about() {
+  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> L’académie</p><h2>Qui sommes <em>nous</em></h2>
+ <div class="vm"><div class="card"><span class="mono" style="color:var(--red);font-size:11px;letter-spacing:.2em">VISION</span><p style="font:500 clamp(20px,2.4vw,28px)/1.25 'Instrument Sans',sans-serif;letter-spacing:-.01em;margin:14px 0 0">Faire de Goma un pôle d’excellence en création multimédia, audiovisuelle et design, en formant les talents qui façonneront le monde créatif de la région.</p></div><div class="card"><span class="mono" style="color:var(--red);font-size:11px;letter-spacing:.2em">MISSION</span><p style="font:500 clamp(20px,2.4vw,28px)/1.25 'Instrument Sans',sans-serif;letter-spacing:-.01em;margin:14px 0 0">Former des créateurs capables de transformer des idées en projets professionnels, en combinant créativité, maîtrise technique, culture visuelle, esprit entrepreneurial et expérience terrain.</p></div></div>
+ <p class="eb" style="margin-top:56px"><b>01</b> Nos piliers</p><div class="steps">${[
+   ["Pratique avant tout", "Chaque cours est structuré autour de projets concrets."],
+   ["Interdisciplinarité", "Les 5 classes coexistent et se croisent."],
+   ["Excellence professionnelle", "Formateurs praticiens actifs, jurys issus de l’industrie."],
+   ["Portfolio comme finalité", "Chaque apprenant sort avec un portfolio solide."],
+   ["Esprit entrepreneurial", "Des professionnels capables de lancer leur carrière."],
+ ]
+   .map(([a, b], i) => `<div class="step"><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></div>`)
+   .join("")}</div>
+ <p class="eb" style="margin-top:56px"><b>02</b> L’écosystème</p><div class="why2">${[
+   ["ACADEMY", "Formation des talents"],
+   ["STUDIOS", "Production réelle"],
+   ["LABS", "Recherche et innovation"],
+   ["EVENTS", "Rencontres et expositions"],
+   ["COMMUNITY", "Le réseau des diplômés"],
+ ]
+   .map(([a, b], i) => `<div><b>0${i + 1} · ${a}</b><span>${b}</span></div>`)
+   .join("")}</div>
+ <p class="eb" style="margin-top:56px"><b>03</b> Questions fréquentes</p>${FAQ.map(([q, a]) => `<details class="card faq"><summary><b>${q}</b></summary><p class="mut" style="margin:12px 0 0">${a}</p></details>`).join("")}
+ <p class="eb" style="margin-top:56px"><b>04</b> Vérifier un certificat</p><div class="card row"><input id="vc" placeholder="HA-2026-0001" style="max-width:260px" aria-label="Numéro du certificat"><button class="btn fill" onclick="verif()">Vérifier</button><span class="sm">${esc(S.vr)}</span></div><p class="sm mut" style="margin-top:30px">Contact : artistes.a6studios@gmail.com · Goma, RDC</p></div></section>`;
+}
