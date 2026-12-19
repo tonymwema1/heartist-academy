@@ -217,7 +217,7 @@ table th{background:transparent}
 </style>
 </head>
 <body>
-<header><a class="brand" href="#home" onclick="go('home');return false"><i></i><span><b>Heartist Academy</b><small>by A6 Studio</small></span></a><button id="burger" class="burger" aria-label="Menu" aria-expanded="false" onclick="S.menu=!S.menu;render()">☰ Menu</button><nav id="nav" aria-label="Navigation principale"></nav></header>
+<header><a class="brand" href="#home" onclick="go('home');return false"><i></i><span><b>Heartist Academy</b></span></a><button id="burger" class="burger" aria-label="Menu" aria-expanded="false" onclick="S.menu=!S.menu;render()">☰ Menu</button><nav id="nav" aria-label="Navigation principale"></nav></header>
 <div id="app"></div>
 <footer id="foot"></footer>
 <a id="wa" class="wa" target="_blank" rel="noopener" style="display:none">Une question ? WhatsApp</a>
@@ -671,7 +671,7 @@ function home(){
  <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
  <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div></div>
  <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct · Google Meet</span><span class="tag2">${cl.length||5} classes · ${nd||10} disciplines</span></div>
- <div class="hstats">${[["500","Créatifs"],["30","Formateurs"],["10","Disciplines"],["5","Structures"],["150","Projets"],["50","Masterclasses"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}</div></div>
+ <div class="hstats">${[["500","Créatifs"],["30","Formateurs"],["10","Disciplines"],["6","Structures"],["150","Projets"],["50","Masterclasses"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}</div></div>
  </div></section>
  <div class="mq" aria-hidden="true"><div class="mq-track">${marq}${marq}</div></div>
  <section class="s0"><div class="in"><p class="eb ${rv()}"><b>01</b> Les classes</p><h2 class="${rv(1)}">5 classes, <em>un métier</em> à chaque fois.</h2><p class="lead ${rv(2)}">Chaque classe regroupe les disciplines les plus proches par leur nature, leurs outils et leurs débouchés professionnels.</p>
@@ -692,7 +692,7 @@ function footHtml(){const wa=(S.set.whatsapp||"").replace(/\D/g,"");
  return`<div class="fgrid"><div><a class="brand" href="#home" onclick="go('home');return false" style="margin-bottom:14px"><i></i><span><b>Heartist Academy</b><small>Goma · RDC</small></span></a><p class="sm" style="max-width:42ch;margin:0">La première académie dédiée aux métiers des industries créatives et du multimédia à Goma.</p></div>
  <div><b>Explorer</b><a href="#courses" onclick="go('courses');return false">Les cours</a><a href="#master" onclick="go('master');return false">Masterclasses</a><a href="#about" onclick="go('about');return false">Qui sommes nous</a><a href="#login" onclick="go('login');return false">Se connecter</a></div>
  <div><b>Contact</b>${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}<a href="${A6}" target="_blank" rel="noopener">A6 Studio Inc</a><a href="#legal" onclick="go('legal');return false">Confidentialité et conditions</a></div></div>
- <div class="fbot"><span>© ${new Date().getFullYear()} HEARTIST ACADEMY</span><span>UN PROJET A6 STUDIO</span></div>`}
+ <div class="fbot"><span>© ${new Date().getFullYear()} HEARTIST ACADEMY</span><span>UN PROJET A6 STUDIO INC</span></div>`}
 let _io=null;
 function reveal(){window.__revPg=S.pg;const els=[...document.querySelectorAll(".rv:not(.in2)")];if(!els.length)return;
  if(!("IntersectionObserver"in window)){els.forEach(e=>e.classList.add("in2"));return}
