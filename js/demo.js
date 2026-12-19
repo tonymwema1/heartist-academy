@@ -590,6 +590,16 @@ function demoClient() {
     masterclass_link: (a) => ok(null),
     public_seats: () => ok(Object.entries(S.seats || {}).map(([class_id, taken]) => ({ class_id, taken }))),
     verify_certificate: (a) => ok([]),
+    delete_my_account: () => {
+      DEMO.session = null;
+      return ok();
+    },
+    admin_delete_user: (a) => {
+      const t = tbl("profiles"),
+        i = t.findIndex((x) => x.id === a.p_id);
+      if (i >= 0) t.splice(i, 1);
+      return ok();
+    },
   };
   const noop = () => ({ data: null, error: null });
   return {
@@ -615,6 +625,7 @@ function demoClient() {
           return { error: null };
         },
         remove: async () => ({ error: null }),
+        list: async () => ({ data: [] }),
       }),
     },
   };

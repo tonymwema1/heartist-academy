@@ -248,32 +248,51 @@ function lPath() {
     .join("")}
  <div class="card"><h3>Certificat</h3>${c && c.status === "delivre" ? `<p>Votre certificat <b>${esc(c.number)}</b> est disponible.</p><button class="btn fill" onclick="L.cv=true;render()">Voir et imprimer</button>` : c ? `<p class="mut">Tous les cours sont validés. Le certificat est en cours de délivrance par l’administration.</p>` : L.vals.some((v) => v.outcome === "non_validee") ? `<p class="mut">Aucun certificat ne sera délivré pour cette classe.</p>` : `<p class="mut">Il est délivré quand tous les cours de la classe sont validés.</p>`}</div>`;
 }
+/* Certificat : modèle SVG (img/certificat.svg) rempli avec les données de l’apprenant */
+const CERT_DOM = [
+  ["visual", "aux arts visuels", "l’art et l’expression visuelle"],
+  ["cinematic", "aux arts cinématographiques", "l’image en mouvement et la narration"],
+  ["sonic", "aux arts sonores", "le son et la création musicale"],
+  ["stage", "à la scénographie et à la conception d’environnements", "la scène et l’espace"],
+  ["innovation", "à l’innovation et à la direction artistique", "l’innovation et la production créative"],
+];
+let CERT_TPL = "";
+function certDate(d) {
+  const x = new Date(d),
+    m = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+  return `${x.getDate()} ${m[x.getMonth()]} ${x.getFullYear()}`;
+}
+function certSvg(c) {
+  const cname = cn(L.cid),
+    key = String(cname).toLowerCase(),
+    dm = CERT_DOM.find((d) => key.includes(d[0])) || ["", "à son domaine", "l’art et la création"],
+    nom = String(S.me.full_name || "").toUpperCase(),
+    v = {
+      NAME: nom,
+      NAMESIZE: nom.length > 30 ? 13 : nom.length > 22 ? 16 : 20,
+      CLS: cname === "Innovation" ? "School of Innovation" : "Class of " + cname,
+      DOM: dm[1],
+      ART: dm[2],
+      DATE: certDate(c.delivered_at),
+      LINE: lab(cname) + (L.ds.length ? " : " + L.ds.map((d) => d.name).join(" / ") : ""),
+      NUM: c.number || "",
+    };
+  return CERT_TPL.replace(/\{\{(\w+)\}\}/g, (_, k) => esc(String(v[k] ?? "")));
+}
 function certModal() {
   const c = L.cert;
-  return `<div class="modal" onclick="L.cv=false;render()"><div class="card" onclick="event.stopPropagation()" style="max-width:560px;background:#fff;color:#111;text-align:center;border:6px double #e00000"><div class="sm" style="letter-spacing:.2em">HEARTIST ACADEMY</div><h2 style="color:#111;margin:14px 0">CERTIFICAT</h2><p>décerné à</p><h2 style="color:#e00000">${esc(S.me.full_name)}</h2><p>pour avoir validé tous les cours de la classe<br><b>${esc(lab(cn(L.cid)))}</b><br>${L.ds.map((d) => esc(d.name)).join(" · ")}</p><p class="sm">Délivré le ${new Date(c.delivered_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}${c.average != null ? " · Moyenne " + nm(c.average) + "/10" : ""}<br>N° de vérification : <b>${esc(c.number)}</b></p><div class="row" style="justify-content:center"><button class="btn fill" onclick="window.print()">Imprimer / enregistrer en PDF</button><button class="btn" onclick="L.cv=false;render()">Fermer</button></div></div></div>`;
+  if (!CERT_TPL) {
+    fetch("img/certificat.svg?v=1")
+      .then((r) => r.text())
+      .then((t) => {
+        CERT_TPL = t.replace(/<\?xml.*?\?>/, "").replace(/<!--.*?-->/gs, "");
+        if (L.cv) render();
+      })
+      .catch(() => toast("Certificat indisponible pour le moment."));
+  }
+  return `<div class="modal certov" onclick="L.cv=false;render()"><div class="certbox" onclick="event.stopPropagation()"><div class="certsvg">${CERT_TPL ? certSvg(c) : '<p class="mut" style="padding:40px;text-align:center">Chargement du certificat…</p>'}</div><div class="row certbtn" style="justify-content:center"><button class="btn fill" onclick="window.print()">Imprimer / enregistrer en PDF</button><button class="btn" onclick="L.cv=false;render()">Fermer</button></div></div></div>`;
 }
-function lProf() {
-  const m = S.me;
-  return `<div class="card" style="max-width:520px"><label class="f">Nom complet</label><input id="pf_n" value="${esc(m.full_name)}"><label class="f">WhatsApp</label><input id="pf_w" value="${esc(m.whatsapp)}"><label class="row sm" style="margin-top:12px"><input type="checkbox" id="pf_r" style="width:auto" ${m.remind_before_class ? "checked" : ""}>Me rappeler les séances avant le début</label><button class="btn sq fill" style="margin-top:12px" onclick="pfSave()">Enregistrer</button></div>`;
-}
-function pfSave() {
-  run(
-    () =>
-      sb
-        .from("profiles")
-        .update({
-          full_name: $("#pf_n").value.trim(),
-          whatsapp: $("#pf_w").value.trim(),
-          remind_before_class: $("#pf_r").checked,
-        })
-        .eq("id", S.me.id),
-    "Profil enregistré.",
-    async () => {
-      await loadMe();
-      render();
-    },
-  );
-}
+const lProf = () => profileCard();
 function lNotes() {
   const n = L.notes;
   setTimeout(() => markRead(n), 1500);

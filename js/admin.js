@@ -145,11 +145,11 @@ function adAp() {
     L = A.enr
       .filter((x) => x.status === "valide")
       .filter((e) => !q || (A.P[e.learner_id]?.full_name || "").toLowerCase().includes(q));
-  return `<input id="aq" placeholder="Rechercher un apprenant" value="${esc(A.q || "")}" oninput="S.adm.q=this.value;render();this.focus()" style="max-width:300px;margin-bottom:12px"><div class="wrap card"><table><tr><th>Apprenant</th><th>Classe</th><th>WhatsApp</th><th>Payé</th><th>Inscrit le</th></tr>${
+  return `<input id="aq" placeholder="Rechercher un apprenant" value="${esc(A.q || "")}" oninput="S.adm.q=this.value;render();this.focus()" style="max-width:300px;margin-bottom:12px"><div class="wrap card"><table><tr><th>Apprenant</th><th>Classe</th><th>WhatsApp</th><th>Payé</th><th>Inscrit le</th><th></th></tr>${
     L.map((e) => {
       const p = A.P[e.learner_id] || {};
-      return `<tr><td><span class="row" style="flex-wrap:nowrap">${av(A.url["p" + p.id], p.full_name)} ${esc(p.full_name)}</span></td><td>${esc(cn(e.class_id))}</td><td>${esc(p.whatsapp)}</td><td>${e.amount_paid ?? "—"} $</td><td>${new Date(e.validated_at || e.created_at).toLocaleDateString("fr-FR")}</td></tr>`;
-    }).join("") || "<tr><td colspan=5 class='mut'>Aucun apprenant validé.</td></tr>"
+      return `<tr><td><span class="row" style="flex-wrap:nowrap">${av(A.url["p" + p.id], p.full_name)} ${esc(p.full_name)}</span></td><td>${esc(cn(e.class_id))}</td><td>${esc(p.whatsapp)}</td><td>${e.amount_paid ?? "—"} $</td><td>${new Date(e.validated_at || e.created_at).toLocaleDateString("fr-FR")}</td><td><button class="btn sq" onclick="apEdit('${p.id}')">Modifier</button></td></tr>`;
+    }).join("") || "<tr><td colspan=6 class='mut'>Aucun apprenant validé.</td></tr>"
   }</table></div>`;
 }
 function adFo() {
@@ -163,7 +163,7 @@ function adFo() {
       return `<div class="card"><div class="row sp"><span class="row" style="flex-wrap:nowrap">${av(A.url["p" + f.id], f.full_name)}<span><b>${esc(f.full_name)}</b> <span class="pill ${f.status === "valide" ? "ok" : ""}">${f.status === "valide" ? "Validé" : "En attente"}</span><br><span class="sm mut">${esc(f.email)} · ${esc(f.whatsapp)}</span></span></span><span class="sm mut">${cls.map(cn).map(esc).join(", ")}</span></div>
  <label class="f">Disciplines attribuées</label>${ds.map((d) => `<label class="row sm" style="margin:3px 0"><input type="checkbox" style="width:auto" class="d_${f.id}" value="${d.id}" ${mine.includes(d.id) ? "checked" : ""}>${esc(cn(d.class_id))} · ${esc(d.name)}</label>`).join("")}
  <label class="f">Courte présentation (affichée avec sa photo sur « Quoi apprendre »)</label><textarea id="b_${f.id}" rows="2">${esc(f.bio || "")}</textarea>
- <button class="btn sq fill" style="margin-top:8px" onclick="foOk('${f.id}')">${f.status === "valide" ? "Enregistrer" : "Valider le formateur"}</button></div>`;
+ <div class="row" style="margin-top:8px"><button class="btn sq fill" onclick="foOk('${f.id}')">${f.status === "valide" ? "Enregistrer" : "Valider le formateur"}</button><button class="btn sq" onclick="apEdit('${f.id}')">Modifier le profil</button></div></div>`;
     }).join("") || "<p class='mut'>Aucun formateur inscrit.</p>"
   );
 }

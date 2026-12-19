@@ -133,6 +133,7 @@ const TT = [
   ["classe", "Classe"],
   ["sup", "Supports"],
   ["corr", "Devoirs"],
+  ["prof", "Profil"],
   ["nt", "Notifications"],
 ];
 function teacherShell() {
@@ -146,7 +147,7 @@ function teacherShell() {
   if (!T.myD.length)
     return `<section class="s1"><div class="in"><div class="card" style="max-width:520px;margin:auto"><h2>Espace <em>formateur</em></h2><p class="mut">Aucune discipline ne vous est encore attribuée. L’administration doit vous en attribuer une.</p></div></div></section>`;
   const un = (T.notes || []).filter((x) => !x.read).length;
-  const body = { pres: tPres, prog: tProg, classe: tClasse, sup: tSup, corr: tCorr, nt: tNotes }[T.tab]();
+  const body = { pres: tPres, prog: tProg, classe: tClasse, sup: tSup, corr: tCorr, prof: profileCard, nt: tNotes }[T.tab]();
   return `<section class="s1"><div class="in">${teacherHd()}<div class="tabs">${TT.map(([k, l]) => `<button class="chip ${k === T.tab ? "on" : ""}" onclick="T.tab='${k}';if(T.tab==='classe')loadCond();render()">${l}${k === "nt" && un ? ` (${un})` : ""}</button>`).join("")}</div>${body}</div></section>`;
 }
 const discOpts = (sel) =>
