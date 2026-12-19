@@ -91,7 +91,7 @@ function home() {
    .map((c, i) => {
      const [t, k] = stLab(c),
        n = S.discs.filter((d) => d.class_id === c.id).length;
-     return `<button class="ccard ${rv((i % 4) + 1)}" onclick="goClass('${cslug(c)}')"><span class="im" style="background-image:url('${cimg(c, i)}')"></span><span class="n">0${i + 1}</span><span class="pill st ${k}">${t}</span><h3>${esc(lab(c.name))}</h3><small>${n} discipline${n > 1 ? "s" : ""} · ${FEES(c)}</small><span class="go">Voir la classe</span></button>`;
+     return `<button class="ccard ${rv((i % 4) + 1)}" onclick="goClass('${cslug(c)}')"><span class="im" style="background-image:url('${cimg(c, i)}')"></span><span class="cpan"><h3>${esc(lab(c.name))}</h3><span class="crow"><span class="cn"><i></i>${n} cours</span><span class="cst ${k}">${t}</span></span></span></button>`;
    })
    .join("")}</div></div></section>
  <section class="s1"><div class="in"><p class="eb ${rv()}"><b>02</b> Comment ça marche</p><h2 class="${rv(1)}">De l’inscription <em>au certificat.</em></h2>
@@ -145,7 +145,7 @@ function courses() {
 }
 function footHtml() {
   const wa = (S.set.whatsapp || "").replace(/\D/g, "");
-  return `<div class="fgrid"><div><a class="brand" href="#home" onclick="go('home');return false" style="margin-bottom:14px"><i></i><span><b>Heartist Academy</b><small>Goma · RDC</small></span></a><p class="sm" style="max-width:42ch;margin:0">La première académie dédiée aux métiers des industries créatives et du multimédia à Goma.</p></div>
+  return `<div class="fgrid"><div><a class="brand" href="#home" onclick="go('home');return false" style="margin-bottom:14px"><img class="blogo" src="img/logo.svg?v=4" alt=""><span><b>Heartist Academy</b><small>Goma · RDC</small></span></a><p class="sm" style="max-width:42ch;margin:0">La première académie dédiée aux métiers des industries créatives et du multimédia à Goma.</p></div>
  <div><b>Explorer</b><a href="#courses" onclick="go('courses');return false">Les cours</a><a href="#master" onclick="go('master');return false">Masterclasses</a><a href="#about" onclick="go('about');return false">Qui sommes nous</a><a href="#login" onclick="go('login');return false">Se connecter</a></div>
  <div><b>Contact</b>${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<a href="${A6}" target="_blank" rel="noopener">A6 Studio Inc</a><a href="#legal" onclick="go('legal');return false">Confidentialité et conditions</a></div></div>
  <div class="fbot"><span>© ${new Date().getFullYear()} HEARTIST ACADEMY</span><span>UN PROJET A6 STUDIO INC</span></div>`;
