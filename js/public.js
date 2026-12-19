@@ -57,7 +57,7 @@ function home() {
  <h1 class="dx">Formez-vous aux métiers créatifs, <em>depuis Goma.</em></h1>
  <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
  <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div></div>
- <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct · Google Meet</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
+ <div class="himg"><img src="img/cinematic.jpg" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en direct</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
  <div class="hstats">${[
    ["500", "Créatifs"],
    ["30", "Formateurs"],
