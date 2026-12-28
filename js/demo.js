@@ -605,6 +605,19 @@ function demoClient() {
       });
       return ok();
     },
+    team_list: () =>
+      ok(tbl("profiles").filter((p) => p.role === "admin").map((p) => ({ id: p.id, full_name: p.full_name, email: p.email, owner: p.id === "demo-admin", added_at: now() }))),
+    team_find: (a) => ok(tbl("profiles").filter((p) => p.email === a.p_email.toLowerCase())),
+    team_add: (a) => {
+      const p = tbl("profiles").find((x) => x.id === a.p_id);
+      Object.assign(p, { prev: { role: p.role, status: p.status }, role: "admin", status: "valide" });
+      return ok();
+    },
+    team_remove: (a) => {
+      const p = tbl("profiles").find((x) => x.id === a.p_id);
+      Object.assign(p, p.prev);
+      return ok();
+    },
     admin_masterclasses: () => ok([...tbl("masterclasses")].sort((a, b) => (a.starts_at < b.starts_at ? -1 : 1))),
     masterclass_seats: () => {
       const n = {};

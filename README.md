@@ -49,6 +49,7 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 | `inscription.js` | Formulaire d'inscription, page d'attente, aiguillage vers le bon espace |
 | `admin.js` | Espace administration (tableau de bord, inscriptions, formateurs, certificats, masterclasses, classes) |
 | `editeur.js` | Éditeur du site (Administration → Site) : brouillon, aperçu, publication |
+| `equipe.js` | Onglet Équipe : liste des admins, ajout et retrait par l'admin principal |
 | `formateur.js` | Espace formateur (présences en direct, programmation, classe, supports, devoirs) |
 | `apprenant.js` | Espace apprenant (cours, devoirs, suivi, parcours, profil) |
 | `google.js` | Liens Google Meet via Google Agenda + rappels WhatsApp |
@@ -104,7 +105,7 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 Projet Supabase **« Heartist Academy »** — région Europe centrale.
 
 - **Connexion** : Google, ou code reçu par e-mail (Supabase → Authentication ; e-mails envoyés par Resend depuis inscription@heartistacademy.com ; textes dans Emails → Templates). `MAIL_LOGIN` dans `js/config.js` affiche ou masque la connexion par e-mail.
-- **Tables** : `profiles`, `classes`, `disciplines`, `enrollments`, `sessions`, `attendance_checks`, `absences`, `supports`, `assignments`, `submissions`, `phase_validations` (= validation d'un cours), `certificates`, `masterclasses`, `masterclass_registrations` (réservations et contacts), `masterclass_mails` (journal des envois), `notifications`, `site_projects`, `site_content` (textes et images modifiés), `site_testimonials`, `app_settings`, `teacher_classes`, `teacher_disciplines`, `audit_log`.
+- **Tables** : `profiles`, `classes`, `disciplines`, `enrollments`, `sessions`, `attendance_checks`, `absences`, `supports`, `assignments`, `submissions`, `phase_validations` (= validation d'un cours), `certificates`, `masterclasses`, `masterclass_registrations` (réservations et contacts), `masterclass_mails` (journal des envois), `notifications`, `site_projects`, `site_content` (textes et images modifiés), `site_testimonials`, `app_settings`, `admin_team` (admins et admin principal), `teacher_classes`, `teacher_disciplines`, `audit_log`.
 - **Règles métier** (calculs de présence, validation d'un cours, pénalités de retard, ouverture des appels…) : fonctions SQL dans Supabase (`check_in`, `validate_phase`, `fail_phase`, `presence_rate`, `average_grade`, `phase_conditions`, `class_roster`, `deliver_certificate`…). Les **seuils** sont dans la table `app_settings` : `min_presence` (65), `min_average` (5), `late_penalty_per_day` (0,5), `late_penalty_cap` (3), `final_coef` (3), `default_auto_close` (15 min), `whatsapp`.
 - **Sécurité** : chaque table a des règles RLS (un apprenant ne voit que ses données, un formateur que ses classes, l'admin tout). La clé dans `js/config.js` est publique par conception.
 - **Fichiers** (Storage) : `proofs`, `avatars`, `supports` (privés) · `teacher-photos`, `site` (publics, dont les images des Top projets).

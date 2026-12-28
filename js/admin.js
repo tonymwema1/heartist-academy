@@ -11,13 +11,14 @@ const AT = [
   ["mc", "Masterclasses"],
   ["cl", "Classes"],
   ["site", "Site"],
+  ["team", "Équipe"],
 ];
 function adminShell() {
   if (!AT.some((x) => x[0] === S.tab)) S.tab = "home";
   const B = S.adm,
     body = !B.ready
       ? "<p class='mut'>Chargement…</p>"
-      : { home: adHome, ins: adIns, ap: adAp, fo: adFo, cert: adCert, mc: adMc, cl: adCl, site: adSite }[
+      : { home: adHome, ins: adIns, ap: adAp, fo: adFo, cert: adCert, mc: adMc, cl: adCl, site: adSite, team: adTeam }[
           S.tab
         ]();
   return (
@@ -32,7 +33,7 @@ function admTab(t) {
   render();
 }
 async function loadAdmin() {
-  const [e, p, tc, td, ce, mc, rg, ml] = await Promise.all([
+  const [e, p, tc, td, ce, mc, rg, ml, tm] = await Promise.all([
     sb.from("enrollments").select("*").order("created_at", { ascending: false }),
     sb.from("profiles").select("*").order("created_at", { ascending: false }),
     sb.from("teacher_classes").select("*"),
@@ -41,6 +42,7 @@ async function loadAdmin() {
     sb.rpc("admin_masterclasses"),
     sb.from("masterclass_registrations").select("*").order("created_at", { ascending: false }),
     sb.from("masterclass_mails").select("masterclass_id,kind"),
+    sb.rpc("team_list"),
   ]);
   const A = S.adm;
   A.enr = e.data || [];
@@ -51,6 +53,7 @@ async function loadAdmin() {
   A.mc = mc.data || [];
   A.reg = rg.data || [];
   A.mails = ml.data || [];
+  A.team = tm.data || [];
   A.P = Object.fromEntries(A.prof.map((x) => [x.id, x]));
   A.url = A.url || {};
   const need = [];
