@@ -85,9 +85,9 @@ function master() {
     const n = m.capacity ? Math.max(0, m.capacity - mcTaken(m.id)) : 0;
     return n ? ` · ${n} place${n > 1 ? "s" : ""} restante${n > 1 ? "s" : ""}` : "";
   };
-  return `<section class="s1"><div class="in"><p class="eb">Rencontres</p><h2><em>Master</em>classes</h2><p class="lead">Sessions thématiques avec des professionnels, ouvertes au public. Réservez votre place et ajoutez la rencontre à votre Google Agenda.</p>
- <p class="eb" style="margin-top:44px"><b>01</b> À venir</p>${up.map((m) => `<div class="mc">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "Intervenant à confirmer")}${left(m)}</span>${m.description ? `<p class="sm mut mcd">${esc(m.description)}</p>` : ""}</div>${jb(m)}</div>`).join("") || "<p class='mut'>Aucune masterclass programmée pour le moment.</p>"}
- <p class="eb" style="margin-top:44px"><b>02</b> Déjà réalisées</p>${pa.map((m) => `<div class="mc past">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "")}</span></div><span class="pill">Terminée</span></div>`).join("") || "<p class='mut sm'>Aucune pour le moment.</p>"}</div></section>`;
+  return `<section class="s1"><div class="in"><p class="eb">${th("mc.eb")}</p><h2>${th("mc.h")}</h2><p class="lead">${th("mc.p")}</p>
+ <p class="eb" style="margin-top:44px"><b>01</b> ${th("mc.up")}</p>${up.map((m) => `<div class="mc">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "Intervenant à confirmer")}${left(m)}</span>${m.description ? `<p class="sm mut mcd">${esc(m.description)}</p>` : ""}</div>${jb(m)}</div>`).join("") || `<p class="mut">${th("mc.up0")}</p>`}
+ <p class="eb" style="margin-top:44px"><b>02</b> ${th("mc.pa")}</p>${pa.map((m) => `<div class="mc past">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "")}</span></div><span class="pill">Terminée</span></div>`).join("") || "<p class='mut sm'>Aucune pour le moment.</p>"}</div></section>`;
 }
 function mcBook(id) {
   const m = S.mcs.find((x) => x.id === id);

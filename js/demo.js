@@ -69,6 +69,7 @@ function demoSeed() {
       });
     }),
   );
+  D.site_content = Object.entries(S.txt).map(([key, value]) => ({ key, value: JSON.parse(JSON.stringify(value)) }));
   D.site_testimonials = JSON.parse(JSON.stringify(S.testi || []));
   D.site_projects = JSON.parse(JSON.stringify(S.proj));
   D.app_settings = Object.entries(S.set).map(([key, value]) => ({ key, value }));
@@ -379,11 +380,12 @@ function demoClient() {
         return ok(cp(L));
       }
       if (this.op === "upsert") {
-        const k = this.t === "app_settings" ? "key" : "id",
-          x = this.p,
-          i = T.findIndex((r) => r[k] === x[k]);
-        if (i >= 0) Object.assign(T[i], x);
-        else T.push(x);
+        const k = ["app_settings", "site_content"].includes(this.t) ? "key" : "id";
+        (Array.isArray(this.p) ? this.p : [this.p]).forEach((x) => {
+          const i = T.findIndex((r) => r[k] === x[k]);
+          if (i >= 0) Object.assign(T[i], x);
+          else T.push(x);
+        });
         return ok();
       }
       if (this.op === "update") {

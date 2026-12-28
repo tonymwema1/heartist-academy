@@ -2232,3 +2232,32 @@ details.faq[open] summary:after { transform: translateY(4px) rotate(225deg); }
 .hero2 { overflow: visible; clip-path: inset(0); }
 .hero2 .hbg { position: fixed; inset: 60px 0 auto; height: calc(100vh - 60px); height: calc(100lvh - 60px); }
 .hero2:after { bottom: -2px; }
+
+/* ===== Éditeur du site (Administration → Site) ===== */
+.cechips { margin-bottom: 14px; gap: 8px; }
+.cesec summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
+.cesec summary::-webkit-details-marker { display: none; }
+.cesec summary:after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 5px 0 0; border: solid var(--red); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; }
+.cesec[open] summary:after { transform: translateY(4px) rotate(225deg); }
+.cehd { margin-top: 12px; }
+.cehd .f { margin: 0 0 4px; }
+.cerst { border: 0; background: none; padding: 4px 0; color: var(--red); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.celist { display: grid; gap: 10px; justify-items: start; }
+.cerow { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px; border: 1px solid var(--b2); border-radius: 14px; }
+.cefs { flex: 1; min-width: 0; }
+.cefs .f { margin: 0 0 4px; }
+.cefs > div + div { margin-top: 10px; }
+.cebt { display: flex; gap: 6px; }
+.cebt button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ghost); background: var(--surf); color: var(--ink); cursor: pointer; }
+.cebt button:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.cebt button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 640px) { .cerow { flex-direction: column; } .cefs { width: 100%; } }
+.ceimg img { height: 90px; max-width: 200px; border-radius: 12px; object-fit: cover; }
+.ceimg img.logo { height: 54px; padding: 8px; background: #fff; object-fit: contain; }
+.cebar { position: sticky; bottom: 12px; z-index: 7; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding: 10px 12px 10px 20px; background: var(--surf); border: 1px solid var(--b2); border-radius: 22px; box-shadow: 0 18px 40px -14px rgba(20, 22, 30, .45); font-size: 14px; }
+body:has(#cebar) .wa { display: none !important; }
+.prevbar { position: sticky; top: 60px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px clamp(16px, 4vw, 40px); background: var(--red); color: #fff; font-size: 14px; }
+.prevbar .btn:not(.fill) { background: #fff; color: #15161a; border-color: #fff; }
+.plogos span.up { background: #fff; }
+.plogos span.up img { max-height: 52px; max-width: 86%; opacity: 1; }
+body:has(#cebar) .toast { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }

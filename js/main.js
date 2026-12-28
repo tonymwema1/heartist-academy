@@ -3,10 +3,10 @@
 /* ---------- coque du site ---------- */
 function render() {
   const L = [
-      ["home", "Accueil"],
-      ["courses", "Explorer les cours"],
-      ["master", "Masterclasses"],
-      ["about", "Qui sommes nous"],
+      ["home", th("nav.home")],
+      ["courses", th("nav.courses")],
+      ["master", th("nav.master")],
+      ["about", th("nav.about")],
     ],
     logged = !!S.session;
   $("#nav").innerHTML =
@@ -16,7 +16,7 @@ function render() {
     ).join("") +
     (logged
       ? `<a href="#dash" class="r ${S.pg === "dash" ? "on" : ""}" onclick="go('dash');return false">Mon espace</a><a href="#" onclick="logout();return false">Se déconnecter</a>`
-      : `<a href="#login" class="r ${S.pg === "login" ? "on" : ""}" onclick="go('login');return false">Se connecter</a>`);
+      : `<a href="#login" class="r ${S.pg === "login" ? "on" : ""}" onclick="go('login');return false">${th("nav.login")}</a>`);
   const dk = document.documentElement.dataset.theme === "dark";
   $("#nav").innerHTML +=
     `<button class="tbtn" onclick="toggleTheme()" aria-label="${dk ? "Passer au thème clair" : "Passer au thème sombre"}" title="${dk ? "Thème clair" : "Thème sombre"}">${dk ? "☀" : "☾"}</button>`;
@@ -41,11 +41,15 @@ function render() {
           signup: () => (S.session ? dash() : loginPg()),
         }[S.pg] || home
       )();
+  if (S.prev && S.pg !== "dash") $("#app").insertAdjacentHTML("afterbegin", prevBar());
   if (DEMO.on && S.pg !== "demo") $("#app").insertAdjacentHTML("afterbegin", demoBar());
   $("#foot").innerHTML = footHtml();
   ctaBar();
   if (typeof reveal === "function") requestAnimationFrame(reveal);
   hnavs();
+  $("header .brand b").innerHTML = th("br.name");
+  if ($("header .blogo").getAttribute("src") !== iurl(tx("br.logo"))) $("header .blogo").src = iurl(tx("br.logo"));
+  $("#wa small").innerHTML = th("wa.q") + " ";
   const wa = (S.set.whatsapp || "").replace(/\D/g, "");
   $("#wa").style.display = wa ? "" : "none";
   if (wa) $("#wa").href = "https://wa.me/" + wa;
@@ -88,6 +92,7 @@ async function boot() {
       S.set = q.s;
       S.seats = q.k || {};
       S.testi = q.q || [];
+      S.txt = q.x || {};
       S.loaded = true;
     }
   } catch (e) {}

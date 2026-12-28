@@ -1,5 +1,5 @@
 /* TOP PROJETS — galerie publique (cartes + visionneuse plein écran) et formulaire d'administration
-   (onglet « Site » : numéro WhatsApp + projets avec images). */
+   (onglet « Site », partie « Projets, témoignages, WhatsApp » : numéro WhatsApp + projets avec images). */
 
 function waSave() {
   admRun(
@@ -68,7 +68,7 @@ async function pjUpload(files, have) {
   }
   return out;
 }
-function adSite() {
+function adExtras() {
   return `<div class="card"><h3>Numéro WhatsApp du bouton « Une question ? »</h3><input id="wanum" value="${esc(S.set.whatsapp || "")}" placeholder="243…" style="max-width:260px"><button class="btn sq fill" style="margin-left:8px" onclick="waSave()">Enregistrer</button></div>
 <div class="card"><h3>Top projets</h3><p class="sm mut">Ils apparaissent sur la page d’accueil. La première image est la couverture ; cliquer sur un projet ouvre toutes ses photos.</p>
 <div class="pform"><label class="f">Titre</label><input id="pt" placeholder="Ex. Court métrage « Kivu »"><label class="f">Catégorie (facultatif)</label><input id="pc" placeholder="Ex. Film · Cinematic Arts"><label class="f">Description</label><textarea id="pd" rows="2" placeholder="Une ou deux phrases"></textarea><label class="f">Images du projet (jusqu’à 12)</label><input id="pimg" type="file" accept="image/*" multiple><div class="row" style="margin-top:12px"><button class="btn sq fill" id="pbtn" onclick="pjAdd()">Publier le projet</button></div></div></div>

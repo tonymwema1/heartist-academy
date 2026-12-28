@@ -10,6 +10,8 @@ Il n'y a **rien à installer ni à compiler**. On modifie un fichier directement
 
 ## 1. Comment modifier quelque chose (la méthode simple)
 
+**Textes et images du site public : pas besoin du code.** Administration → **Site** → choisir la page → modifier → **Aperçu** → **Publier**. Ce qui est publié là passe avant les textes du code. Les étapes ci-dessous servent pour tout le reste.
+
 1. Sur GitHub, ouvrez le fichier (voir le tableau du §3).
 2. Cliquez sur le **crayon** (Edit this file) en haut à droite du fichier.
 3. Modifiez le texte, puis **Commit changes**.
@@ -40,11 +42,13 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 | `config.js` | Adresse et clé publique de la base Supabase |
 | `core.js` | État global, petits outils, chargement des données, connexion/déconnexion Google |
 | `contenu.js` | **Textes éditables** : descriptions des disciplines, FAQ |
+| `textes.js` | **Liste de tous les textes et images modifiables** dans Administration → Site, avec leur valeur d'origine ; fonctions `tx()`, `th()`, `ti()` |
 | `public.js` | Pages publiques : accueil, cours, qui sommes nous, mentions légales, connexion, pied de page |
 | `masterclass.js` | Masterclasses : page publique (réservation, Google Agenda) et onglet admin (planification, inscrits, contacts, e-mails Gmail) |
 | `projets.js` | Top projets : cartes + galerie plein écran, et formulaire admin (onglet Site) |
 | `inscription.js` | Formulaire d'inscription, page d'attente, aiguillage vers le bon espace |
 | `admin.js` | Espace administration (tableau de bord, inscriptions, formateurs, certificats, masterclasses, classes) |
+| `editeur.js` | Éditeur du site (Administration → Site) : brouillon, aperçu, publication |
 | `formateur.js` | Espace formateur (présences en direct, programmation, classe, supports, devoirs) |
 | `apprenant.js` | Espace apprenant (cours, devoirs, suivi, parcours, profil) |
 | `google.js` | Liens Google Meet via Google Agenda + rappels WhatsApp |
@@ -55,20 +59,22 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 
 ## 3. « Je veux changer… » → où aller
 
+> Les textes et images des pages publiques se changent d'abord dans Administration → **Site** (enregistrés dans la table `site_content`). Leurs valeurs d'origine sont dans `js/textes.js` et `js/contenu.js`. Le tableau ci-dessous concerne la mise en page et le fonctionnement.
+
 | Je veux changer | Où |
 |---|---|
 | Le **rouge** ou les couleurs du site | `css/theme.css`, tout en haut, bloc `:root` (`--red`, `--ink`, `--b1`…) |
-| Le titre, le texte ou les boutons de la **page d'accueil** | `js/public.js`, fonction `home()` |
-| Les **4 étapes** « De l'inscription au certificat », les blocs « Pourquoi » | `js/public.js`, fonction `home()` |
-| Les **chiffres** de l'accueil (500 créatifs, 30 formateurs…) | `js/public.js`, `home()`, cherchez `"500", "Créatifs"` |
-| La **photo** d'accueil | `js/public.js`, `home()`, cherchez `img/cinematic.jpg` |
-| Les **photos des classes** | remplacer les fichiers de `img/` (garder les mêmes noms) |
-| Les **logos partenaires** | ajouter le fichier dans `img/partners/`, puis la liste de noms dans `js/public.js` (cherchez `Nos partenaires`) |
-| Le texte du **pied de page** | `js/public.js`, fonction `footHtml()` |
-| Les **descriptions des disciplines** | `js/contenu.js`, `DESC` |
-| Les **questions fréquentes** | `js/contenu.js`, `FAQ` |
-| La page **Qui sommes nous** (vision, mission, piliers) | `js/public.js`, fonction `about()` |
-| Les **conditions d'utilisation / politique de confidentialité** | `js/contenu.js`, tableaux `CGU` et `PRIV` (et la date `LEGAL_MAJ`) ; l'affichage est dans `legal()` de `js/public.js` |
+| Le titre, le texte ou les boutons de la **page d'accueil** | **Administration → Site → Accueil** (mise en page : `home()` dans `js/public.js`) |
+| Les **4 étapes** « De l'inscription au certificat », les blocs « Pourquoi » | **Administration → Site → Accueil** |
+| Les **chiffres** de l'accueil (500 créatifs, 30 formateurs…) | **Administration → Site → Accueil → Chiffres** |
+| La **photo** d'accueil | **Administration → Site → Accueil → Haut de page** |
+| Les **photos des classes** | **Administration → Site → Cours et classes** |
+| Les **logos partenaires** | **Administration → Site → Accueil → Partenaires** |
+| Le texte du **pied de page** | **Administration → Site → Menu et pied de page** |
+| Les **descriptions des disciplines** | **Administration → Site → Cours et classes** |
+| Les **questions fréquentes** | **Administration → Site → Qui sommes nous** |
+| La page **Qui sommes nous** (vision, mission, piliers) | **Administration → Site → Qui sommes nous** |
+| Les **conditions d'utilisation / politique de confidentialité** | **Administration → Site → Conditions** |
 | Les **espaces entre les sections** | `css/theme.css`, règle `.in{… padding …}` |
 | La **taille d'un logo** partenaire | `css/theme.css`, fin du fichier (`.plogos …`) |
 | La **page d'une classe** (frise des cours, places restantes) | `js/public.js`, fonction `classePg()` ; adresse `#classe-visual`, `#classe-cinematic`… (`cslug()`) |
@@ -89,7 +95,7 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 
 ## 4. Ce qui se gère sans toucher au code (espace Administration)
 
-Inscriptions (valider / refuser), formateurs (valider + disciplines + bio), classes (ouvrir / fermer, prix, places), masterclasses (planification, places, lien, inscrits, base de contacts, annonces par Gmail), certificats, **Top projets (images)**, numéro WhatsApp.
+**Tous les textes et images des pages publiques**, l'affichage des sections de l'accueil, inscriptions (valider / refuser), formateurs (valider + disciplines + bio), classes (ouvrir / fermer, prix, places), masterclasses (planification, places, lien, inscrits, base de contacts, annonces par Gmail), certificats, **Top projets (images)**, numéro WhatsApp.
 
 ---
 
@@ -98,7 +104,7 @@ Inscriptions (valider / refuser), formateurs (valider + disciplines + bio), clas
 Projet Supabase **« Heartist Academy »** — région Europe centrale.
 
 - **Connexion** : Google uniquement (Supabase → Authentication → Providers → Google).
-- **Tables** : `profiles`, `classes`, `disciplines`, `enrollments`, `sessions`, `attendance_checks`, `absences`, `supports`, `assignments`, `submissions`, `phase_validations` (= validation d'un cours), `certificates`, `masterclasses`, `masterclass_registrations` (réservations et contacts), `notifications`, `site_projects`, `site_testimonials`, `app_settings`, `teacher_classes`, `teacher_disciplines`, `audit_log`.
+- **Tables** : `profiles`, `classes`, `disciplines`, `enrollments`, `sessions`, `attendance_checks`, `absences`, `supports`, `assignments`, `submissions`, `phase_validations` (= validation d'un cours), `certificates`, `masterclasses`, `masterclass_registrations` (réservations et contacts), `notifications`, `site_projects`, `site_content` (textes et images modifiés), `site_testimonials`, `app_settings`, `teacher_classes`, `teacher_disciplines`, `audit_log`.
 - **Règles métier** (calculs de présence, validation d'un cours, pénalités de retard, ouverture des appels…) : fonctions SQL dans Supabase (`check_in`, `validate_phase`, `fail_phase`, `presence_rate`, `average_grade`, `phase_conditions`, `class_roster`, `deliver_certificate`…). Les **seuils** sont dans la table `app_settings` : `min_presence` (65), `min_average` (5), `late_penalty_per_day` (0,5), `late_penalty_cap` (3), `final_coef` (3), `default_auto_close` (15 min), `whatsapp`.
 - **Sécurité** : chaque table a des règles RLS (un apprenant ne voit que ses données, un formateur que ses classes, l'admin tout). La clé dans `js/config.js` est publique par conception.
 - **Fichiers** (Storage) : `proofs`, `avatars`, `supports` (privés) · `teacher-photos`, `site` (publics, dont les images des Top projets).

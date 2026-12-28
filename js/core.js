@@ -28,6 +28,8 @@ const S = {
   proj: [],
   testi: [],
   seats: {},
+  txt: {},
+  prev: false,
   cur: "",
   set: {},
   loaded: false,
@@ -49,6 +51,7 @@ function toast(m) {
   }, 4000);
 }
 function go(p, x) {
+  if (p === "dash") S.prev = false;
   S.pg = p;
   S.menu = false;
   if (x !== undefined) S.reg.cls = x;
@@ -112,7 +115,7 @@ const fd = (d) =>
   new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
 /* ---------- données ---------- */
 async function loadPublic() {
-  const [c, d, t, m, p, s, k, q, ms] = await Promise.all([
+  const [c, d, t, m, p, s, k, q, ms, tc] = await Promise.all([
     sb.from("classes").select("*").order("position"),
     sb.from("disciplines").select("*").order("position"),
     sb.from("public_teachers").select("*"),
@@ -122,6 +125,7 @@ async function loadPublic() {
     sb.rpc("public_seats"),
     sb.from("site_testimonials").select("*").order("position"),
     sb.rpc("masterclass_seats"),
+    sb.from("site_content").select("key,value"),
   ]);
   S.classes = c.data || [];
   S.discs = d.data || [];
@@ -132,6 +136,7 @@ async function loadPublic() {
   S.set = Object.fromEntries((s.data || []).map((x) => [x.key, x.value]));
   S.seats = Object.fromEntries((k.data || []).map((x) => [x.class_id, x.taken]));
   S.mcSeats = Object.fromEntries((ms.data || []).map((x) => [x.masterclass_id, Number(x.taken)]));
+  if (tc.data) S.txt = Object.fromEntries(tc.data.filter((x) => FIELD[x.key]).map((x) => [x.key, x.value]));
   S.loaded = true;
   try {
     localStorage.setItem(
@@ -145,6 +150,7 @@ async function loadPublic() {
         s: S.set,
         k: S.seats,
         q: S.testi,
+        x: S.txt,
       }),
     );
   } catch (e) {}
@@ -191,6 +197,7 @@ async function logout() {
   render();
 }
 function resetAll() {
+  S.prev = false;
   S.session = null;
   S.me = null;
   S.enr = null;
