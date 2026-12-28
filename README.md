@@ -103,7 +103,7 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 
 Projet Supabase **« Heartist Academy »** — région Europe centrale.
 
-- **Connexion** : Google uniquement (Supabase → Authentication → Providers → Google).
+- **Connexion** : Google, ou code reçu par e-mail (Supabase → Authentication ; e-mails envoyés par Resend depuis inscription@heartistacademy.com ; textes dans Emails → Templates). `MAIL_LOGIN` dans `js/config.js` affiche ou masque la connexion par e-mail.
 - **Tables** : `profiles`, `classes`, `disciplines`, `enrollments`, `sessions`, `attendance_checks`, `absences`, `supports`, `assignments`, `submissions`, `phase_validations` (= validation d'un cours), `certificates`, `masterclasses`, `masterclass_registrations` (réservations et contacts), `notifications`, `site_projects`, `site_content` (textes et images modifiés), `site_testimonials`, `app_settings`, `teacher_classes`, `teacher_disciplines`, `audit_log`.
 - **Règles métier** (calculs de présence, validation d'un cours, pénalités de retard, ouverture des appels…) : fonctions SQL dans Supabase (`check_in`, `validate_phase`, `fail_phase`, `presence_rate`, `average_grade`, `phase_conditions`, `class_roster`, `deliver_certificate`…). Les **seuils** sont dans la table `app_settings` : `min_presence` (65), `min_average` (5), `late_penalty_per_day` (0,5), `late_penalty_cap` (3), `final_coef` (3), `default_auto_close` (15 min), `whatsapp`.
 - **Sécurité** : chaque table a des règles RLS (un apprenant ne voit que ses données, un formateur que ses classes, l'admin tout). La clé dans `js/config.js` est publique par conception.

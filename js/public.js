@@ -36,13 +36,67 @@ function legal() {
  <div class="row" style="margin:14px 0 22px"><button class="chip" onclick="document.getElementById('cgu').scrollIntoView({behavior:'smooth'})">Conditions d’utilisation</button><button class="chip" onclick="document.getElementById('priv').scrollIntoView({behavior:'smooth'})">Politique de confidentialité</button></div>
  ${bloc("cgu", th("le.cgu.h"), tx("le.cgu.l"))}${bloc("priv", th("le.priv.h"), tx("le.priv.l"))}</div></section>`;
 }
+/* Connexion par e-mail : on envoie un code, la personne le saisit (aucun mot de passe) */
+function mailBox() {
+  const m = S.ml || {};
+  if (!m.sent)
+    return `<div class="lor"><span>ou</span></div><form onsubmit="mlSend(event)"><label class="f" for="ml_e">Adresse e-mail</label><input id="ml_e" type="email" required maxlength="200" autocomplete="email" placeholder="vous@exemple.com" value="${esc(m.e || "")}" oninput="(S.ml=S.ml||{}).e=this.value"><p class="mcerr" role="alert">${esc(m.x || "")}</p><button class="btn lmail" ${m.busy ? "disabled" : ""}>${m.busy ? "Envoi…" : "Recevoir un code par e-mail"}</button></form>`;
+  const w = Math.ceil((m.at + 60000 - Date.now()) / 1000);
+  return `<div class="lor"><span>ou</span></div><form onsubmit="mlCheck(event)"><label class="f" for="ml_c">Code reçu à ${esc(m.sent)}</label><input id="ml_c" required inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9 ]{6,10}" title="Les chiffres reçus par e-mail" value="${esc(m.c || "")}" oninput="S.ml.c=this.value"><p class="mcerr" role="alert">${esc(m.x || "")}</p><button class="btn lmail" ${m.busy ? "disabled" : ""}>${m.busy ? "Vérification…" : "Me connecter"}</button><p class="sm mut">Rien reçu ? Regardez dans les spams. <a href="#" onclick="mlSend();return false">Renvoyer le code</a>${w > 0 ? " (après 1 minute)" : ""} · <a href="#" onclick="S.ml={e:S.ml.sent};render();return false">Changer d’adresse</a></p></form>`;
+}
+const mlErr = (e) =>
+  /rate limit|security purposes|too many/i.test(e.message)
+    ? "Trop de demandes. Patientez une minute, puis réessayez."
+    : /expired|invalid/i.test(e.message) && S.ml.sent
+      ? "Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau."
+      : /invalid/i.test(e.message)
+        ? "Adresse e-mail invalide."
+        : "L’envoi n’a pas abouti. Réessayez dans un instant.";
+async function mlSend(ev) {
+  if (ev) ev.preventDefault();
+  const m = (S.ml = S.ml || {}),
+    e = (m.sent || m.e || "").trim().toLowerCase();
+  if (m.busy || !e) return;
+  if (m.sent && Date.now() - m.at < 60000) {
+    m.x = "Patientez une minute avant de redemander un code.";
+    return render();
+  }
+  Object.assign(m, { busy: true, x: "" });
+  render();
+  const { error } = await sb.auth.signInWithOtp({
+    email: e,
+    options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
+  });
+  m.busy = false;
+  if (error) m.x = mlErr(error);
+  else Object.assign(m, { sent: e, at: Date.now(), c: "" });
+  render();
+  if (!error && $("#ml_c")) $("#ml_c").focus();
+}
+async function mlCheck(ev) {
+  ev.preventDefault();
+  const m = S.ml;
+  if (m.busy) return;
+  Object.assign(m, { busy: true, x: "" });
+  render();
+  const { error } = await sb.auth.verifyOtp({ email: m.sent, token: (m.c || "").replace(/\D/g, ""), type: "email" });
+  if (error) {
+    m.busy = false;
+    m.x = mlErr(error);
+    return render();
+  }
+  S.ml = null;
+  await loadMe();
+  if (S.me?.role === "admin") loadAdmin();
+  go("dash");
+}
 function loginPg() {
   const c = S.classes.find((x) => x.id === S.reg.cls),
     img = c ? cimg(c) : ti("lg.img");
   const G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>`;
   return `<section class="s1 lg"><div class="in"><div class="lgrid">
   <div class="lvis" style="background-image:url('${img}')"><div class="lov"><p class="eb" style="color:#fff">${th("br.name")}</p><h2 style="color:#fff;margin:0 0 18px">${c ? esc(lab(c.name)) : th("lg.vh")}</h2><ul>${tx("lg.vl").map(([x]) => `<li>${hm(x)}</li>`).join("")}</ul></div></div>
-  <div class="card lcard"><h2>${th("lg.h")}</h2>${c ? `<p class="lchip">Vous vous inscrivez à <b>${esc(lab(c.name))}</b> · ${FEES(c)}</p>` : ""}<p class="sm mut">${th("lg.p")}</p><button class="btn fill gbtn" onclick="login()">${G}<span>Continuer avec Google</span></button><ol class="lsteps">${tx("lg.l").map(([x]) => `<li>${hm(x)}</li>`).join("")}</ol></div></div></div></section>`;
+  <div class="card lcard"><h2>${th("lg.h")}</h2>${c ? `<p class="lchip">Vous vous inscrivez à <b>${esc(lab(c.name))}</b> · ${FEES(c)}</p>` : ""}<p class="sm mut">${th("lg.p")}</p><button class="btn fill gbtn" onclick="login()">${G}<span>Continuer avec Google</span></button>${MAIL_LOGIN ? mailBox() : ""}<ol class="lsteps">${tx("lg.l").map(([x]) => `<li>${hm(x)}</li>`).join("")}</ol></div></div></div></section>`;
 }
 
 /* ===================== Interface A6 : accueil, cours, pied de page ===================== */

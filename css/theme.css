@@ -2262,3 +2262,9 @@ body:has(#cebar) .wa { display: none !important; }
 .plogos span.up img { max-height: 52px; max-width: 86%; opacity: 1; }
 body:has(#cebar) .toast { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
 .lvis::before { background: linear-gradient(0deg, rgba(12, 12, 16, .96) 35%, rgba(12, 12, 16, .15) 85%); }
+
+/* ===== Connexion par e-mail ===== */
+.lor { display: flex; align-items: center; gap: 14px; margin: 18px 0 4px; color: var(--mut); font-size: 13px; }
+.lor:before, .lor:after { content: ""; flex: 1; height: 1px; background: var(--b2); }
+.lcard .lmail { width: 100%; margin-top: 12px; padding: 13px 20px; }
+.lcard form a { color: var(--red); }

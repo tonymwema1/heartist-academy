@@ -164,8 +164,8 @@ const SITE = [
       ["lg.vh", "Titre sur l’image", "Rejoignez *l’académie.*"],
       ["lg.vl", "Points sur l’image", [["Cours en direct avec des praticiens"], ["Devoirs par lien, notes sur 10"], ["Certificat vérifiable en ligne"]], { cols: [["Point"]] }],
       ["lg.h", TI, "Commence *ici*"],
-      ["lg.p", PA, "Aucun mot de passe à retenir : vous vous connectez avec votre compte Google. Si c’est votre première visite, vous compléterez ensuite votre inscription.", "long"],
-      ["lg.l", "Étapes", [["Connexion avec Google"], ["Choix de la classe"], ["Validation par l’équipe sous peu"]], { cols: [["Étape"]] }],
+      ["lg.p", PA, "Aucun mot de passe à retenir : vous vous connectez avec votre compte Google ou un code reçu par e-mail. Si c’est votre première visite, vous compléterez ensuite votre inscription.", "long"],
+      ["lg.l", "Étapes", [["Connexion avec Google ou par e-mail"], ["Choix de la classe"], ["Validation par l’équipe sous peu"]], { cols: [["Étape"]] }],
     ]]],
   },
   {

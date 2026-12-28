@@ -88,7 +88,7 @@ const CGU = [
   [
     "2. Votre compte",
     [
-      "• La connexion se fait uniquement avec un compte Google. Heartist Academy ne connaît ni ne conserve votre mot de passe Google.",
+      "• La connexion se fait avec un compte Google ou avec un code envoyé à votre adresse e-mail. Heartist Academy ne vous demande aucun mot de passe et ne connaît pas votre mot de passe Google.",
       "• Vous devez fournir des informations exactes (nom, photo de profil, preuve de paiement pour les apprenants).",
       "• Votre compte est personnel : ne le partagez pas. Vous êtes responsable de ce qui est fait depuis votre compte.",
       "• Les formateurs choisissent leurs classes ; l’administration valide leur compte, leur attribue des disciplines et rédige leur présentation publique.",
@@ -164,6 +164,7 @@ const PRIV = [
   [
     "2. Les données que nous collectons",
     [
+      "• Si vous vous connectez par e-mail : votre adresse e-mail.",
       "• Via votre compte Google : votre nom, votre adresse e-mail et, selon votre compte, votre photo.",
       "• Que vous nous donnez : photo de profil, numéro WhatsApp, classe choisie, photo de la preuve de paiement (apprenants) ; classes, biographie et photo (formateurs).",
       "• Si vous réservez une masterclass, même sans compte : votre nom, votre adresse e-mail et votre choix de recevoir ou non nos annonces.",
@@ -199,6 +200,7 @@ const PRIV = [
       "Pour faire fonctionner le site, nous faisons appel à des services extérieurs, qui traitent des données pour notre compte :",
       "• Supabase : base de données, authentification et stockage des fichiers (serveurs en Europe) ;",
       "• Google : connexion avec votre compte Google ; pour les formateurs, création de séances dans Google Agenda avec un lien Google Meet ;",
+      "• Resend : envoi des e-mails du site, comme les codes de connexion (serveurs en Europe) ;",
       "• GitHub Pages : hébergement des pages du site ;",
       "• jsDelivr et Google Fonts : chargement d’une bibliothèque et des polices du site.",
       "Ces prestataires appliquent leurs propres politiques de confidentialité. Vos données peuvent donc être traitées hors de la RDC.",
