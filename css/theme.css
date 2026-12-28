@@ -804,7 +804,7 @@ th {
   color: #fff;
 }
 .chead .mono {
-  color: #ff8a90 !important;
+  color: var(--red) !important;
 }
 .chead b {
   font:
@@ -1990,15 +1990,15 @@ table th {
 
 /* ===== Cartes de classes (accueil) : cadre rouge fin, photo arrondie, panneau sombre ===== */
 .cgrid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
-.ccard { aspect-ratio: 4/5; padding: 11px; border: 1.5px solid #d9474f; border-radius: 34px; background: var(--surf); justify-content: flex-end; }
+.ccard { aspect-ratio: 4/5; padding: 11px; border: 1.5px solid var(--red); border-radius: 34px; background: var(--surf); justify-content: flex-end; }
 .ccard:after { display: none; }
 .ccard .im { inset: 11px; border-radius: 24px; background-size: cover; background-position: center top; }
 .ccard:hover { border-color: var(--red); box-shadow: 0 24px 40px -22px rgba(221, 51, 60, .55); }
 .cpan { position: relative; display: block; margin: 0 -1px; padding: 20px 20px 18px; border-radius: 26px; background: rgba(8, 8, 10, .82); backdrop-filter: blur(2px); }
 .ccard .cpan h3 { margin: 0 0 14px; color: #fff; font: 400 clamp(20px, 2.1vw, 28px) / 1.08 "Archivo Black", "Instrument Sans", sans-serif; text-transform: uppercase; letter-spacing: .005em; }
 .crow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.cn { display: inline-flex; align-items: center; gap: 8px; color: #ef565d; font: 800 12px "Instrument Sans", "DM Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
-.cn i { width: 8px; height: 8px; border-radius: 50%; background: #ef565d; }
+.cn { display: inline-flex; align-items: center; gap: 8px; color: var(--red); font: 800 12px "Instrument Sans", "DM Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.cn i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
 .cst { padding: 9px 20px; border-radius: 999px; background: var(--red); color: #fff; font: 700 12px "DM Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
 .cst:not(.ok) { background: #fff; color: #15161a; }
 @media (max-width: 600px) {
@@ -2156,7 +2156,7 @@ button.tcard{display:block;width:100%;text-align:left;font:inherit;color:inherit
 .hero2 .hin { grid-template-columns: 1fr; min-height: min(780px, 86vh); align-content: space-between; }
 .hero2 .htxt { max-width: 720px; }
 .hero2 .dx, .hero2 .hstats b { color: #fff; }
-.hero2 .dx em { color: #ff5a62; }
+.hero2 .dx em { color: var(--red); }
 .hero2 .eb, .hero2 .lead, .hero2 .hstats span { color: #d6d9e0; }
 .hero2 .hstats { border-color: rgba(255, 255, 255, .22); }
 .hero2 .btn:not(.fill), html[data-theme="dark"] .hero2 .btn:not(.fill):hover { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .35); }
