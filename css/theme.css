@@ -2226,3 +2226,9 @@ details.faq[open] summary:after { transform: translateY(4px) rotate(225deg); }
 .toast { color: var(--b0); }
 #ctabar { background: var(--surf); color: var(--ink); }
 .mc.past .pill { justify-self: start; }
+
+/* ===== Accueil : l'image reste fixe, le texte et la suite défilent par-dessus =====
+   clip-path limite l'image fixe à la zone d'accueil (ne pas le retirer). */
+.hero2 { overflow: visible; clip-path: inset(0); }
+.hero2 .hbg { position: fixed; inset: 60px 0 auto; height: calc(100vh - 60px); height: calc(100lvh - 60px); }
+.hero2:after { bottom: -2px; }
