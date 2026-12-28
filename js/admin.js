@@ -1,4 +1,5 @@
-/* ESPACE ADMINISTRATION — tableau de bord, inscriptions, apprenants, formateurs, certificats, masterclasses, classes. */
+/* ESPACE ADMINISTRATION — tableau de bord, inscriptions, apprenants, formateurs, certificats, classes.
+   (L’onglet Masterclasses est dans masterclass.js.) */
 
 /* ---------- administration ---------- */
 const AT = [
@@ -31,13 +32,14 @@ function admTab(t) {
   render();
 }
 async function loadAdmin() {
-  const [e, p, tc, td, ce, mc] = await Promise.all([
+  const [e, p, tc, td, ce, mc, rg] = await Promise.all([
     sb.from("enrollments").select("*").order("created_at", { ascending: false }),
     sb.from("profiles").select("*").order("created_at", { ascending: false }),
     sb.from("teacher_classes").select("*"),
     sb.from("teacher_disciplines").select("*"),
     sb.from("certificates").select("*").order("delivered_at", { ascending: false, nullsFirst: true }),
-    sb.from("masterclasses").select("*").order("starts_at"),
+    sb.rpc("admin_masterclasses"),
+    sb.from("masterclass_registrations").select("*").order("created_at", { ascending: false }),
   ]);
   const A = S.adm;
   A.enr = e.data || [];
@@ -46,6 +48,7 @@ async function loadAdmin() {
   A.td = td.data || [];
   A.cert = ce.data || [];
   A.mc = mc.data || [];
+  A.reg = rg.data || [];
   A.P = Object.fromEntries(A.prof.map((x) => [x.id, x]));
   A.url = A.url || {};
   const need = [];
@@ -195,43 +198,6 @@ function adCert() {
       )
       .join("") || "<p class='mut sm'>Aucun.</p>"
   }`;
-}
-function adMc() {
-  const A = S.adm;
-  return `<div class="card"><h3>Nouvelle masterclass</h3><div class="split"><div><label class="f">Titre</label><input id="mt"><label class="f">Intervenant</label><input id="ms"></div><div><label class="f">Date et heure</label><input id="md" type="datetime-local"><label class="f">Lien Google Meet</label><input id="ml" placeholder="https://meet.google.com/…"></div></div><button class="btn sq fill" style="margin-top:10px" onclick="mcAdd()">Ajouter</button></div>${A.mc.map((m) => `<div class="card"><div class="row sp"><span><b>${esc(m.title)}</b><br><span class="sm mut">${fd(m.starts_at)} · ${esc(m.speaker || "")}</span></span><button class="btn sq" onclick="mcDel('${m.id}')">Supprimer</button></div><div class="row" style="margin-top:8px"><input id="l_${m.id}" value="${esc(m.link || "")}" placeholder="Lien Meet" style="max-width:420px"><button class="btn sq" onclick="mcLinkSave('${m.id}')">Enregistrer le lien</button></div></div>`).join("")}`;
-}
-function mcAdd() {
-  const t = $("#mt").value.trim(),
-    d = $("#md").value;
-  if (!t || !d) return toast("Titre et date obligatoires.");
-  admRun(
-    () =>
-      sb.from("masterclasses").insert({
-        title: t,
-        speaker: $("#ms").value.trim() || null,
-        starts_at: new Date(d).toISOString(),
-        link: $("#ml").value.trim() || null,
-      }),
-    "Masterclass ajoutée.",
-  )
-    .then(loadPublic)
-    .then(render);
-}
-function mcDel(id) {
-  if (!confirm("Supprimer cette masterclass ?")) return;
-  admRun(() => sb.from("masterclasses").delete().eq("id", id), "Supprimée.")
-    .then(loadPublic)
-    .then(render);
-}
-function mcLinkSave(id) {
-  admRun(
-    () =>
-      sb
-        .from("masterclasses")
-        .update({ link: $("#l_" + id).value.trim() || null })
-        .eq("id", id),
-    "Lien enregistré.",
-  );
 }
 function adCl() {
   return S.classes

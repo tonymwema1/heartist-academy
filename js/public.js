@@ -1,13 +1,6 @@
-/* PAGES PUBLIQUES — accueil, explorer les cours, masterclasses, qui sommes nous, mentions légales,
+/* PAGES PUBLIQUES — accueil, explorer les cours, qui sommes nous, mentions légales,
    page de connexion, pied de page et animations d'apparition. */
 
-async function mcLink(id) {
-  const { data, error } = await sb.rpc("masterclass_link", { p_id: id });
-  if (error) return toast(error.message);
-  if (!S.session) return toast("Connectez-vous pour rejoindre.");
-  if (!data) return toast("Le lien n’est pas encore disponible.");
-  window.open(data, "_blank", "noopener");
-}
 async function verif() {
   const v = $("#vc").value.trim();
   if (!v) return;
@@ -38,7 +31,7 @@ function legal() {
           })()}`,
       )
       .join("")}</div>`;
-  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Informations légales</p><h2>Conditions et <em>confidentialité</em></h2><p class="sm mut">Dernière mise à jour : ${LEGAL_MAJ}</p>
+  return `<section class="s1"><div class="in"><p class="eb">Informations légales</p><h2>Conditions et <em>confidentialité</em></h2><p class="sm mut">Dernière mise à jour : ${LEGAL_MAJ}</p>
  <div class="row" style="margin:14px 0 22px"><button class="chip" onclick="document.getElementById('cgu').scrollIntoView({behavior:'smooth'})">Conditions d’utilisation</button><button class="chip" onclick="document.getElementById('priv').scrollIntoView({behavior:'smooth'})">Politique de confidentialité</button></div>
  ${bloc("cgu", "Conditions <em>d’utilisation</em>", CGU)}${bloc("priv", "Politique de <em>confidentialité</em>", PRIV)}</div></section>`;
 }
@@ -47,7 +40,7 @@ function loginPg() {
     img = c ? cimg(c) : "img/cinematic.jpg?v=3";
   const G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>`;
   return `<section class="s1 lg"><div class="in"><div class="lgrid">
-  <div class="lvis" style="background-image:url('${img}')"><div class="lov"><p class="eb" style="color:#fff"><b>●</b> Heartist Academy</p><h2 style="color:#fff;margin:0 0 18px">${c ? esc(lab(c.name)) : "Rejoignez <em>l’académie.</em>"}</h2><ul><li>Cours en direct avec des praticiens</li><li>Devoirs par lien, notes sur 10</li><li>Certificat vérifiable en ligne</li></ul></div></div>
+  <div class="lvis" style="background-image:url('${img}')"><div class="lov"><p class="eb" style="color:#fff">Heartist Academy</p><h2 style="color:#fff;margin:0 0 18px">${c ? esc(lab(c.name)) : "Rejoignez <em>l’académie.</em>"}</h2><ul><li>Cours en direct avec des praticiens</li><li>Devoirs par lien, notes sur 10</li><li>Certificat vérifiable en ligne</li></ul></div></div>
   <div class="card lcard"><h2>Commence <em>ici</em></h2>${c ? `<p class="lchip">Vous vous inscrivez à <b>${esc(lab(c.name))}</b> · ${FEES(c)}</p>` : ""}<p class="sm mut">Aucun mot de passe à retenir : vous vous connectez avec votre compte Google. Si c’est votre première visite, vous compléterez ensuite votre inscription.</p><button class="btn fill gbtn" onclick="login()">${G}<span>Continuer avec Google</span></button><ol class="lsteps"><li>Connexion avec Google</li><li>Choix de la classe</li><li>Validation par l’équipe sous peu</li></ol></div></div></div></section>`;
 }
 
@@ -76,6 +69,19 @@ function goClass(slug) {
 const stLab = (c) =>
   c.status === "ouverte" ? ["Ouverte", "ok"] : c.status === "fermee" ? ["Complet", ""] : ["Bientôt", ""];
 const rv = (d) => (window.__revPg === S.pg ? "" : `rv${d ? " d" + d : ""}`);
+/* Ligne de cartes qui défile de gauche à droite (flèches sur ordinateur, doigt sur téléphone) */
+const hrow = (cls) =>
+  `<div class="hnav"><button onclick="hgo(this,-1)" aria-label="Cartes précédentes">←</button><button onclick="hgo(this,1)" aria-label="Cartes suivantes">→</button></div><div class="${cls} hrow ${rv(2)}">`;
+function hgo(b, d) {
+  const r = b.parentNode.nextElementSibling;
+  r.scrollBy({ left: d * r.clientWidth * 0.8, behavior: "smooth" });
+}
+function hnavs() {
+  document.querySelectorAll(".hrow").forEach((r) => {
+    r.previousElementSibling.style.display = r.scrollWidth > r.clientWidth + 4 ? "" : "none";
+  });
+}
+window.addEventListener("resize", hnavs);
 function home() {
   const hasT = new Set(S.teachers.map((t) => t.id)).size > 0,
     hasM = S.testi.length > 0,
@@ -90,12 +96,12 @@ function home() {
     nd = S.discs.length,
     cap = (cl.find((c) => c.status === "ouverte") || cl[0] || {}).capacity || 50;
   const marq = S.discs.map((d) => `<span>${esc(d.name)}</span>`).join("");
-  return `<section class="hero2"><div class="hin"><div class="htxt">
- <p class="eb"><b>●</b> Académie des industries créatives · Goma, RDC</p>
+  return `<section class="hero2"><img class="hbg" src="img/cinematic.jpg?v=3" alt="" fetchpriority="high"><div class="hin"><div class="htxt">
+ <p class="eb">Académie des industries créatives · Goma, RDC</p>
  <h1 class="dx">Formez-vous aux métiers créatifs, <em>depuis Goma.</em></h1>
  <p class="lead">Heartist Academy est la première académie dédiée aux métiers des industries créatives et du multimédia à Goma. Elle forme les créateurs qui raconteront, imagineront et construiront les récits visuels et sonores de la région.</p>
- <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div></div>
- <div class="himg"><img src="img/cinematic.jpg?v=3" alt="Étudiante en cinéma avec un clap sur un plateau de tournage" fetchpriority="high"><span class="tag">Cours en ligne</span><span class="tag2">${cl.length || 5} classes · ${nd || 10} disciplines</span></div>
+ <div class="ctas2"><button class="btn fill" onclick="go('login')">Commencer maintenant</button><button class="btn" onclick="go('courses')">Découvrir les cours</button></div>
+ <p class="htags"><span>Cours en ligne</span><span>${cl.length || 5} classes · ${nd || 10} disciplines</span></p></div>
  <div class="hstats">${[
    ["500", "Créatifs"],
    ["30", "Formateurs"],
@@ -105,15 +111,14 @@ function home() {
    ["50", "Masterclasses"],
  ]
    .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`)
-   .join("")}</div></div>
- </div></section>
+   .join("")}</div></div></section>
  <div class="mq" aria-hidden="true"><div class="mq-track">${marq}${marq}</div></div>
  <section class="s0"><div class="in"><p class="eb ${rv()}"><b>01</b> Les classes</p><h2 class="${rv(1)}">5 classes, <em>un métier</em> à chaque fois.</h2><p class="lead ${rv(2)}">Chaque classe regroupe les disciplines les plus proches par leur nature, leurs outils et leurs débouchés professionnels.</p>
- <div class="cgrid">${cl
+ ${hrow("cgrid")}${cl
    .map((c, i) => {
      const [t, k] = stLab(c),
        n = S.discs.filter((d) => d.class_id === c.id).length;
-     return `<button class="ccard ${rv((i % 4) + 1)}" onclick="goClass('${cslug(c)}')"><span class="im" style="background-image:url('${cimg(c, i)}')"></span><span class="cpan"><h3>${esc(lab(c.name))}</h3><span class="crow"><span class="cn"><i></i>${n} cours</span><span class="cst ${k}">${t}</span></span></span></button>`;
+     return `<button class="ccard" onclick="goClass('${cslug(c)}')"><span class="im" style="background-image:url('${cimg(c, i)}')"></span><span class="cpan"><h3>${esc(lab(c.name))}</h3><span class="crow"><span class="cn"><i></i>${n} cours</span><span class="cst ${k}">${t}</span></span></span></button>`;
    })
    .join("")}</div></div></section>
  <section class="s1"><div class="in"><p class="eb ${rv()}"><b>02</b> Comment ça marche</p><h2 class="${rv(1)}">De l’inscription <em>au certificat.</em></h2>
@@ -153,10 +158,10 @@ function home() {
    .join("")}</div></div></section>
  ${temoHtml(N.tem, sc.tem)}<section class="${sc.par} partners"><div class="in"><p class="eb ${rv()}"><b>${N.par}</b> Nos partenaires</p><h2 class="${rv(1)}">Ils <em>nous accompagnent.</em></h2>
  <div class="plogos">${["A6 Studio", "Story Zetu", "GAARJ Organisation", "Musiko na Kipaji", "Inuwa Builders", "Zik+ TV"].map((n, i) => `<span class="${rv((i % 4) + 1)}"><img src="img/partners/p${i + 1}-${i === 2 && document.documentElement.dataset.theme === "dark" ? "light" : "dark"}.svg" alt="${n}"${i === 2 ? ' class="keep"' : ""}></span>`).join("")}</div></div></section>
- <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center"><b>●</b> Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`;
+ <section class="cta2"><div class="in"><p class="eb ${rv()}" style="justify-content:center">Prochaine promotion</p><h2 class="dx ${rv(1)}">Prêt à <em>créer ?</em></h2><p class="lead ${rv(2)}" style="margin:0 auto">Les places sont limitées à ${cap} par classe. Inscrivez-vous et suivez vos cours en direct, où que vous soyez.</p><div class="ctas2 ${rv(3)}" style="justify-content:center"><button class="btn fill" onclick="go('login')">Je m’inscris</button><button class="btn" onclick="go('master')">Voir les masterclasses</button></div></div></section>`;
 }
 function courses() {
-  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Choisissez une classe pour voir ses cours, ses formateurs et les places restantes.</p>
+  return `<section class="s1"><div class="in"><p class="eb">Programme</p><h2>Quoi <em>apprendre ?</em></h2><p class="lead">Choisissez une classe pour voir ses cours, ses formateurs et les places restantes.</p>
  <div class="hlist">${S.classes
    .map((c, ci) => {
      const n = S.discs.filter((d) => d.class_id === c.id).length,
@@ -194,29 +199,9 @@ function reveal() {
     );
   els.forEach((e) => _io.observe(e));
 }
-/* ---- Masterclasses ---- */
-function master() {
-  const up = S.mcs.filter((m) => new Date(m.starts_at) >= new Date(Date.now() - 6 * 3600e3)),
-    pa = S.mcs.filter((m) => !up.includes(m)).reverse();
-  const jb = (m) => {
-    const t = new Date(m.starts_at).getTime();
-    if (Date.now() < t - 300000) {
-      const o = new Date(t - 300000);
-      return `<button class="btn sq" disabled>Ouvre le ${o.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} à ${o.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h")}</button>`;
-    }
-    return `<button class="btn sq fill" onclick="mcLink('${m.id}')">Rejoindre</button>`;
-  };
-  const dt = (m) => {
-    const d = new Date(m.starts_at);
-    return `<div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</span><small>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h")}</small></div>`;
-  };
-  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> Rencontres</p><h2><em>Master</em>classes</h2><p class="lead">Sessions thématiques avec des professionnels, ouvertes au public. Le lien devient actif 5 minutes avant le début.</p>
- <p class="eb" style="margin-top:44px"><b>01</b> À venir</p>${up.map((m) => `<div class="mc">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "Intervenant à confirmer")}</span></div>${jb(m)}</div>`).join("") || "<p class='mut'>Aucune masterclass programmée pour le moment.</p>"}
- <p class="eb" style="margin-top:44px"><b>02</b> Déjà réalisées</p>${pa.map((m) => `<div class="mc past">${dt(m)}<div><h3>${esc(m.title)}</h3><span class="mut">${esc(m.speaker || "")}</span></div><span class="pill">Terminée</span></div>`).join("") || "<p class='mut sm'>Aucune pour le moment.</p>"}</div></section>`;
-}
 /* ---- Qui sommes nous ---- */
 function about() {
-  return `<section class="s1"><div class="in"><p class="eb"><b>●</b> L’académie</p><h2>Qui sommes <em>nous</em></h2>
+  return `<section class="s1"><div class="in"><p class="eb">L’académie</p><h2>Qui sommes <em>nous</em></h2>
  <div class="vm"><div class="card"><span class="mono" style="color:var(--red);font-size:11px;letter-spacing:.2em">VISION</span><p style="font:500 clamp(20px,2.4vw,28px)/1.25 'Instrument Sans',sans-serif;letter-spacing:-.01em;margin:14px 0 0">Faire de Goma un pôle d’excellence en création multimédia, audiovisuelle et design, en formant les talents qui façonneront le monde créatif de la région.</p></div><div class="card"><span class="mono" style="color:var(--red);font-size:11px;letter-spacing:.2em">MISSION</span><p style="font:500 clamp(20px,2.4vw,28px)/1.25 'Instrument Sans',sans-serif;letter-spacing:-.01em;margin:14px 0 0">Former des créateurs capables de transformer des idées en projets professionnels, en combinant créativité, maîtrise technique, culture visuelle, esprit entrepreneurial et expérience terrain.</p></div></div>
  <p class="eb" style="margin-top:56px"><b>01</b> Nos piliers</p><div class="steps">${[
    ["Pratique avant tout", "Chaque cours est structuré autour de projets concrets."],
@@ -261,9 +246,9 @@ function teamHtml(n, cls) {
   const T = teamList();
   if (!T.length) return "";
   return `<section class="${cls}"><div class="in"><p class="eb ${rv()}"><b>${n}</b> Les formateurs</p><h2 class="${rv(1)}">Des praticiens, <em>pas des théoriciens.</em></h2><p class="lead ${rv(2)}">Chaque cours est donné par un professionnel du métier, en direct. Cliquez sur un profil pour le découvrir.</p>
-  <div class="tgrid">${T.map(
+  ${hrow("tgrid")}${T.map(
     (t, i) =>
-      `<button class="tcard ${rv((i % 4) + 1)}" onclick="tmOpen('${esc(t.id)}')" aria-label="Voir le profil de ${esc(t.full_name)}"><div class="tph">${tmPhoto(t)}</div><h3>${esc(t.full_name)}</h3><div class="tcl">Formateur${t.cl.length ? " en " + t.cl.map((c) => esc(lab(c))).join(" · ") : ""}</div></button>`,
+      `<button class="tcard" onclick="tmOpen('${esc(t.id)}')" aria-label="Voir le profil de ${esc(t.full_name)}"><div class="tph">${tmPhoto(t)}</div><h3>${esc(t.full_name)}</h3><div class="tcl">Formateur${t.cl.length ? " en " + t.cl.map((c) => esc(lab(c))).join(" · ") : ""}</div></button>`,
   ).join("")}</div></div></section>`;
 }
 function tmOpen(id) {
@@ -326,18 +311,18 @@ function classePg() {
    <div><span>Places restantes</span><b>${open ? left + " / " + cap : "—"}</b></div>
    <div><span>Cours</span><b>${ds.length}</b></div>
    <div><span>Format</span><b>En direct</b></div></div></div></section>
-  <section class="s0"><div class="in"><p class="eb"><b>●</b> Le parcours</p><h2>Vos cours, <em>dans l’ordre.</em></h2>
+  <section class="s0"><div class="in"><p class="eb">Le parcours</p><h2>Vos cours, <em>dans l’ordre.</em></h2>
    <div class="tl">${ds
      .map((d, i) => {
        const info = DESC[d.name] || [d.description || "", []],
          fs = S.teachers.filter((x) => x.discipline_id === d.id);
-       return `<div class="tli"><span class="tn">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(d.name)}</h3><p class="mut">${esc(info[0])}</p>${info[1].length ? `<ul class="sm">${info[1].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<div class="mono mut" style="font-size:10px;letter-spacing:.2em;margin-top:12px;text-transform:uppercase">Formateur${fs.length > 1 ? "s" : ""}</div>${fs.length ? fs.map((f) => `<span class="tchip">${av(f.photo_path ? pub(f.photo_path) : "", f.full_name)}<span><b>${esc(f.full_name)}</b><small>${esc(f.bio || "")}</small></span></span>`).join("") : "<div class='sm mut' style='margin-top:6px'>À venir</div>"}</div></div>`;
+       return `<div class="tli"><span class="tn">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(d.name)}</h3><p class="mut">${esc(info[0])}</p>${info[1].length ? `<ul class="sm">${info[1].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<div class="mono mut" style="font-size:10px;letter-spacing:.2em;margin-top:12px;text-transform:uppercase">Formateur${fs.length > 1 ? "s" : ""}</div>${fs.length ? fs.map((f) => `<span class="tchip">${av(f.photo_path ? pub(f.photo_path) : "", f.full_name)}<b>${esc(f.full_name)}</b></span>`).join("") : "<div class='sm mut' style='margin-top:6px'>À venir</div>"}</div></div>`;
      })
      .join("")}</div></div></section>
-  <section class="s1"><div class="in"><p class="eb"><b>●</b> Certificat</p><h2>Comment <em>valider</em> un cours ?</h2>
+  <section class="s1"><div class="in"><p class="eb">Certificat</p><h2>Comment <em>valider</em> un cours ?</h2>
    <div class="steps"><div class="step"><span class="num">01</span><h3>Présence ≥ ${pr} %</h3><p>Trois appels par séance à cocher. Une absence justifiée compte comme présence.</p></div><div class="step"><span class="num">02</span><h3>Devoirs rendus</h3><p>Tous les devoirs, par lien. Un retard fait perdre des points sur la note.</p></div><div class="step"><span class="num">03</span><h3>Moyenne ≥ ${av2} / 10</h3><p>Le projet final compte plus que les autres devoirs.</p></div><div class="step"><span class="num">04</span><h3>Certificat</h3><p>Quand tous les cours de la classe sont validés. Pas de replay : on suit en direct.</p></div></div>
    <div class="ctas2" style="margin-top:34px">${cta}<button class="btn" onclick="go('about')">Questions fréquentes</button></div></div></section>
-  <section class="s0"><div class="in"><p class="eb"><b>●</b> À découvrir aussi</p><h2>Les autres <em>classes.</em></h2><div class="cgrid c${others.length}">${others
+  <section class="s0"><div class="in"><p class="eb">À découvrir aussi</p><h2>Les autres <em>classes.</em></h2><div class="cgrid c${others.length}">${others
     .map((o, i) => {
       const [t2, k2] = stLab(o);
       const n2 = S.discs.filter((d) => d.class_id === o.id).length;

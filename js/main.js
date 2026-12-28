@@ -45,6 +45,7 @@ function render() {
   $("#foot").innerHTML = footHtml();
   ctaBar();
   if (typeof reveal === "function") requestAnimationFrame(reveal);
+  hnavs();
   const wa = (S.set.whatsapp || "").replace(/\D/g, "");
   $("#wa").style.display = wa ? "" : "none";
   if (wa) $("#wa").href = "https://wa.me/" + wa;

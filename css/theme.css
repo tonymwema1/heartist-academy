@@ -2143,3 +2143,86 @@ button.tcard{display:block;width:100%;text-align:left;font:inherit;color:inherit
 }
 .dzone{border-color:rgba(221,51,60,.4)}
 .wav{object-fit:cover}
+
+/* ===== Titres de section : un point rouge à la place du trait ===== */
+.eb:before { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--red); opacity: 1; }
+.clhero .eb:before { background: var(--red); }
+
+/* ===== Accueil : image en arrière-plan ===== */
+.hero2 { isolation: isolate; background: #15161a; color: #fff; }
+.hero2:before { display: none; }
+.hero2 .hbg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; transform: scaleX(-1); }
+.hero2:after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(12, 12, 16, .94) 25%, rgba(12, 12, 16, .72) 55%, rgba(12, 12, 16, .2)), linear-gradient(0deg, rgba(12, 12, 16, .92), transparent 45%); }
+.hero2 .hin { grid-template-columns: 1fr; min-height: min(780px, 86vh); align-content: space-between; }
+.hero2 .htxt { max-width: 720px; }
+.hero2 .dx, .hero2 .hstats b { color: #fff; }
+.hero2 .dx em { color: #ff5a62; }
+.hero2 .eb, .hero2 .lead, .hero2 .hstats span { color: #d6d9e0; }
+.hero2 .hstats { border-color: rgba(255, 255, 255, .22); }
+.hero2 .btn:not(.fill), html[data-theme="dark"] .hero2 .btn:not(.fill):hover { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.htags { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 26px 0 0; font: 500 11px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: #d6d9e0; }
+@media (max-width: 860px) {
+  .hero2 .hbg { object-position: 28% 0; }
+  .hero2:after { background: linear-gradient(0deg, rgba(12, 12, 16, .96) 45%, rgba(12, 12, 16, .62)); }
+  .hero2 .hstats { grid-template-columns: repeat(3, 1fr); }
+  .hero2 .hstats span { letter-spacing: .06em; }
+}
+
+/* ===== Rangées de cartes qui défilent (classes, formateurs) ===== */
+.hrow.hrow { display: flex; gap: 16px; margin-top: 18px; margin-inline: calc(-1 * clamp(18px, 4vw, 40px)); padding: 8px clamp(18px, 4vw, 40px) 34px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: clamp(18px, 4vw, 40px); overscroll-behavior-x: contain; scrollbar-width: none; }
+.hrow::-webkit-scrollbar { display: none; }
+.hrow > * { flex: 0 0 clamp(230px, 72vw, 290px); scroll-snap-align: start; }
+.hrow > button.tcard { width: auto; }
+.hrow.cgrid .ccard .cpan h3 { font-size: 19px; }
+.hnav { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.hnav button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--ghost); background: var(--surf); color: var(--ink); font-size: 17px; line-height: 1; cursor: pointer; transition: border-color .3s, color .3s; }
+.hnav button:hover { border-color: var(--red); color: var(--red); }
+@media (hover: none), (max-width: 700px) { .hnav { display: none !important; } }
+
+/* ===== Flèches de déroulement : même dessin et même alignement partout ===== */
+select, .s1 select, html[data-theme="dark"] select {
+  -webkit-appearance: none; appearance: none; padding-right: 40px; text-overflow: ellipsis; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23dd333c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 6 6l4.500-4.500'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 15px center; background-size: 12px 8px;
+}
+details.faq summary { align-items: center; }
+details.faq summary:after, details.faq[open] summary:after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 5px 0 0; border: solid var(--red); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; }
+details.faq[open] summary:after { transform: translateY(4px) rotate(225deg); }
+
+/* ===== Bouton WhatsApp aux couleurs du site ===== */
+.wa { display: flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; background: var(--surf); color: var(--ink); border: 1px solid var(--b2); font: 600 14px "Instrument Sans", "DM Sans", sans-serif; transition: border-color .3s, transform .3s; }
+.wa:hover { border-color: var(--red); transform: translateY(-2px); }
+.wa i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--red); }
+.wa svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; }
+.wa small { font: inherit; color: var(--mut); }
+@media (max-width: 700px) { .wa small { display: none; } }
+
+/* ===== Page d'une classe : formateur ===== */
+.tchip { gap: 14px; padding: 7px 22px 7px 7px; }
+.tchip .av { width: 60px; height: 60px; font-size: 18px; }
+.tchip b { font-size: 16px; font-weight: 600; }
+
+/* ===== Masterclasses ===== */
+.mcd { margin: 8px 0 0; max-width: 60ch; white-space: pre-line; }
+.tbox.mcbox { display: block; max-width: 560px; }
+#mcb { padding: 30px clamp(20px, 5vw, 34px); }
+#mcb h3 { margin: 0 0 8px; padding-right: 30px; font-size: 24px; }
+#mcb .btn { margin-top: 14px; }
+#mcb a:not(.btn) { color: var(--red); }
+.mcchk { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; font-size: 14px; cursor: pointer; }
+.mcchk input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; accent-color: var(--red); }
+.mcerr { color: var(--red); font-size: 14px; margin: 10px 0 0; }
+.mcerr:empty { display: none; }
+.mcpre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; background: var(--b1); border: 1px solid var(--b2); border-radius: 14px; padding: 14px 16px; max-height: 260px; overflow: auto; }
+.toast { z-index: 210; }
+
+/* ===== Finitions ===== */
+.hero2 .hin { padding-top: clamp(40px, 5vw, 68px); padding-bottom: clamp(24px, 3vw, 36px); gap: 28px; min-height: min(760px, calc(100vh - 76px)); }
+.hero2 .dx { font-size: clamp(2.4rem, 5vw, 4.6rem); }
+.hero2 .hstats { margin-top: 0; }
+.hrow > button.tcard { display: flex; flex-direction: column; }
+.hrow .tcard .tph { width: 100%; }
+#mcb .btn { text-decoration: none; }
+.toast { color: var(--b0); }
+#ctabar { background: var(--surf); color: var(--ink); }
+.mc.past .pill { justify-self: start; }

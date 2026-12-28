@@ -112,15 +112,16 @@ const fd = (d) =>
   new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
 /* ---------- données ---------- */
 async function loadPublic() {
-  const [c, d, t, m, p, s, k, q] = await Promise.all([
+  const [c, d, t, m, p, s, k, q, ms] = await Promise.all([
     sb.from("classes").select("*").order("position"),
     sb.from("disciplines").select("*").order("position"),
     sb.from("public_teachers").select("*"),
-    sb.from("masterclasses").select("id,title,speaker,starts_at").order("starts_at"),
+    sb.from("masterclasses").select("id,title,speaker,starts_at,description,duration_min,capacity").order("starts_at"),
     sb.from("site_projects").select("*").order("position"),
     sb.from("app_settings").select("*"),
     sb.rpc("public_seats"),
     sb.from("site_testimonials").select("*").order("position"),
+    sb.rpc("masterclass_seats"),
   ]);
   S.classes = c.data || [];
   S.discs = d.data || [];
@@ -130,6 +131,7 @@ async function loadPublic() {
   S.testi = q.data || [];
   S.set = Object.fromEntries((s.data || []).map((x) => [x.key, x.value]));
   S.seats = Object.fromEntries((k.data || []).map((x) => [x.class_id, x.taken]));
+  S.mcSeats = Object.fromEntries((ms.data || []).map((x) => [x.masterclass_id, Number(x.taken)]));
   S.loaded = true;
   try {
     localStorage.setItem(

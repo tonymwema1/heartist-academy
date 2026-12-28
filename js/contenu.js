@@ -76,7 +76,7 @@ const FAQ = [
 /* TEXTES JURIDIQUES — « Conditions d'utilisation » (CGU) et « Politique de confidentialité » (PRIV).
    Chaque rubrique : ["Titre", ["paragraphe", "• élément de liste", …]]. Les lignes qui commencent par « • » deviennent une liste.
    À faire relire par un juriste avant d'ouvrir largement les inscriptions. */
-const LEGAL_MAJ = "19 décembre 2026";
+const LEGAL_MAJ = "28 décembre 2026";
 const CGU = [
   [
     "1. Qui sommes-nous",
@@ -109,7 +109,7 @@ const CGU = [
       "• Chaque séance comporte trois appels de présence (entrée, reprise après la pause, sortie), cochés par l’apprenant pendant le cours. Une absence justifiée et validée par l’administration compte comme une présence.",
       "• Les devoirs se rendent sous forme de lien et sont notés sur 10. Un retard retire des points (0,5 point par jour, dans la limite de 3 points).",
       "• Les supports de cours ne sont visibles que si le formateur les publie.",
-      "• Les liens des masterclasses s’ouvrent 5 minutes avant le début.",
+      "• Les masterclasses sont ouvertes au public sur réservation. Le lien est transmis aux personnes inscrites : merci de ne pas le diffuser.",
     ],
   ],
   [
@@ -166,6 +166,7 @@ const PRIV = [
     [
       "• Via votre compte Google : votre nom, votre adresse e-mail et, selon votre compte, votre photo.",
       "• Que vous nous donnez : photo de profil, numéro WhatsApp, classe choisie, photo de la preuve de paiement (apprenants) ; classes, biographie et photo (formateurs).",
+      "• Si vous réservez une masterclass, même sans compte : votre nom, votre adresse e-mail et votre choix de recevoir ou non nos annonces.",
       "• Créées par votre activité : présences aux séances, absences déclarées, liens de devoirs rendus, notes et retours, validations de cours, certificat, notifications.",
       "• Techniques : une session de connexion et quelques préférences enregistrées dans votre navigateur (voir « Cookies et stockage local »).",
     ],
@@ -177,7 +178,8 @@ const PRIV = [
       "• vérifier votre inscription et votre paiement ;",
       "• organiser les cours en direct, les présences, les devoirs et les notes ;",
       "• délivrer et permettre de vérifier les certificats ;",
-      "• vous contacter au sujet de votre inscription ou de vos cours ;",
+      "• vous contacter au sujet de votre inscription, de vos cours ou d’une masterclass réservée ;",
+      "• vous annoncer les prochaines masterclasses, uniquement si vous l’avez accepté (répondez STOP pour arrêter) ;",
       "• protéger le site contre les abus.",
     ],
   ],
@@ -214,6 +216,7 @@ const PRIV = [
       "Le site n’utilise pas de cookies publicitaires. Il enregistre dans votre navigateur uniquement :",
       "• votre session de connexion ;",
       "• une copie de certaines données publiques (classes, projets) pour s’afficher plus vite ;",
+      "• vos réservations de masterclasses faites sur cet appareil (nom et e-mail) ;",
       "• votre choix de thème clair ou sombre.",
       "Vous pouvez effacer ces données dans les réglages de votre navigateur ; vous devrez alors vous reconnecter.",
     ],

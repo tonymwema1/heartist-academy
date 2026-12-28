@@ -54,6 +54,21 @@ function demoSeed() {
   S.teachers = D.public_teachers;
   S.seats = { [c1.id]: 12 };
   D.masterclasses = JSON.parse(JSON.stringify(S.mcs));
+  D.masterclasses.forEach((m) => (m.link = m.link || null));
+  D.masterclass_registrations = [];
+  D.masterclasses.forEach((m) =>
+    [["Aline Mukendi", "aline"], ["Jonathan Kasereka", "jonathan"], ["Grace Neema", "grace"]].forEach(([n, e], i) => {
+      if (i === 2 && new Date(m.starts_at) > new Date()) return;
+      D.masterclass_registrations.push({
+        id: m.id + i,
+        masterclass_id: m.id,
+        full_name: n,
+        email: e + "@example.com",
+        notify: i !== 1,
+        created_at: I(now - Dy),
+      });
+    }),
+  );
   D.site_testimonials = JSON.parse(JSON.stringify(S.testi || []));
   D.site_projects = JSON.parse(JSON.stringify(S.proj));
   D.app_settings = Object.entries(S.set).map(([key, value]) => ({ key, value }));
@@ -587,7 +602,20 @@ function demoClient() {
       });
       return ok();
     },
-    masterclass_link: (a) => ok(null),
+    admin_masterclasses: () => ok([...tbl("masterclasses")].sort((a, b) => (a.starts_at < b.starts_at ? -1 : 1))),
+    masterclass_seats: () => {
+      const n = {};
+      tbl("masterclass_registrations").forEach((r) => (n[r.masterclass_id] = (n[r.masterclass_id] || 0) + 1));
+      return ok(Object.entries(n).map(([masterclass_id, taken]) => ({ masterclass_id, taken })));
+    },
+    reserve_masterclass: (a) => {
+      const m = tbl("masterclasses").find((x) => x.id === a.p_id),
+        t = tbl("masterclass_registrations"),
+        old = t.find((r) => r.masterclass_id === a.p_id && r.email === a.p_email);
+      if (!old)
+        t.push({ id: uid(), masterclass_id: a.p_id, full_name: a.p_name, email: a.p_email, notify: a.p_notify, created_at: now() });
+      return ok({ link: m.link, already: !!old });
+    },
     public_seats: () => ok(Object.entries(S.seats || {}).map(([class_id, taken]) => ({ class_id, taken }))),
     verify_certificate: (a) => ok([]),
     delete_my_account: () => {
