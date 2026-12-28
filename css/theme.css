@@ -1903,7 +1903,7 @@ table th {
   color: #fff;
 }
 .lov h2 em {
-  color: #ff7a82;
+  color: var(--red);
 }
 .lov ul {
   margin: 0;
@@ -2261,3 +2261,4 @@ body:has(#cebar) .wa { display: none !important; }
 .plogos span.up { background: #fff; }
 .plogos span.up img { max-height: 52px; max-width: 86%; opacity: 1; }
 body:has(#cebar) .toast { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
+.lvis::before { background: linear-gradient(0deg, rgba(12, 12, 16, .96) 35%, rgba(12, 12, 16, .15) 85%); }
