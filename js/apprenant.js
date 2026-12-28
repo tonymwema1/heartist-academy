@@ -282,7 +282,7 @@ function certSvg(c) {
 function certModal() {
   const c = L.cert;
   if (!CERT_TPL) {
-    fetch("img/certificat.svg?v=1")
+    fetch("img/certificat.svg?v=2")
       .then((r) => r.text())
       .then((t) => {
         CERT_TPL = t.replace(/<\?xml.*?\?>/, "").replace(/<!--.*?-->/gs, "");

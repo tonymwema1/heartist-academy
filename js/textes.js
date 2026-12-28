@@ -182,7 +182,7 @@ const SITE = [
     pg: "home",
     t: "Menu et pied de page",
     s: [
-      ["Nom et logo", [["br.name", "Nom", "Heartist Academy"], ["br.logo", "Logo", "img/logo.svg?v=4", "logo"]]],
+      ["Nom et logo", [["br.name", "Nom", "Heartist Academy"], ["br.logo", "Logo", "img/logo.svg?v=5", "logo"]]],
       ["Menu", [["nav.home", "Accueil", "Accueil"], ["nav.courses", "Cours", "Explorer les cours"], ["nav.master", "Masterclasses", "Masterclasses"], ["nav.about", "Qui sommes nous", "Qui sommes nous"], ["nav.login", "Connexion", "Se connecter"]]],
       ["Pied de page", [
         ["ft.sub", "Sous le nom", "Goma · RDC"],

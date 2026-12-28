@@ -9,8 +9,6 @@ const esc = (s) =>
   );
 const nm = (n) => String(n).replace(".", ",");
 const lab = (n) => (n === "Innovation" ? "SCHOOL OF INNOVATION" : "CLASS OF " + String(n).toUpperCase());
-const pencil =
-  '<svg viewBox="0 0 40 70" width="46" aria-hidden="true"><g transform="rotate(18 20 35)"><rect x="9" y="12" width="22" height="40" fill="#ff1414"/><path d="M9 12l11-11 11 11z" fill="#fff"/><path d="M9 52l11 16 11-16z" fill="#fff"/><circle cx="15" cy="30" r="3" fill="#fff"/><circle cx="25" cy="30" r="3" fill="#fff"/></g></svg>';
 const FEES = (c) => (c.fee_usd ? c.fee_usd + " $" : "—");
 const S = {
   pg: "home",
