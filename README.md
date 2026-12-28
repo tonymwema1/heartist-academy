@@ -1,8 +1,8 @@
 # Heartist Academy — guide du code
 
 Plateforme de l'académie : site public, inscription, espaces **apprenant**, **formateur** et **administration**.
-Site en ligne : https://tonymwema1.github.io/heartist-academy/
-Essai sans compte (données fictives) : https://tonymwema1.github.io/heartist-academy/#demo
+Site en ligne : https://heartistacademy.com/
+Essai sans compte (données fictives) : https://heartistacademy.com/#demo
 
 Il n'y a **rien à installer ni à compiler**. On modifie un fichier directement sur GitHub, on enregistre ("Commit changes"), et le site se met à jour en 1 à 2 minutes.
 

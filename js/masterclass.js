@@ -1,7 +1,7 @@
 /* MASTERCLASSES — page publique (réserver sa place, Google Agenda) et onglet Administration
    (planification, inscrits, base de contacts, e-mails préparés dans Gmail). */
 
-const SITE_URL = "https://tonymwema1.github.io/heartist-academy/";
+const SITE_URL = "https://heartistacademy.com/";
 const MC_TZ = "Africa/Lubumbashi"; // heure de Goma
 
 /* ---------- outils ---------- */
