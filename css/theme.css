@@ -2268,3 +2268,6 @@ body:has(#cebar) .toast { bottom: calc(130px + env(safe-area-inset-bottom, 0px))
 .lor:before, .lor:after { content: ""; flex: 1; height: 1px; background: var(--b2); }
 .lcard .lmail { width: 100%; margin-top: 12px; padding: 13px 20px; }
 .lcard form a { color: var(--red); }
+
+/* Aperçu d'e-mail (administration) */
+.mcframe { display: block; width: 100%; height: 380px; border: 1px solid var(--b2); border-radius: 14px; background: #f7f7f8; }

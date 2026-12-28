@@ -44,7 +44,7 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 | `contenu.js` | **Textes éditables** : descriptions des disciplines, FAQ |
 | `textes.js` | **Liste de tous les textes et images modifiables** dans Administration → Site, avec leur valeur d'origine ; fonctions `tx()`, `th()`, `ti()` |
 | `public.js` | Pages publiques : accueil, cours, qui sommes nous, mentions légales, connexion, pied de page |
-| `masterclass.js` | Masterclasses : page publique (réservation, Google Agenda) et onglet admin (planification, inscrits, contacts, e-mails Gmail) |
+| `masterclass.js` | Masterclasses : page publique (réservation, Google Agenda) et onglet admin (planification, inscrits, contacts, e-mails envoyés par la fonction Supabase `masterclass-mail`) |
 | `projets.js` | Top projets : cartes + galerie plein écran, et formulaire admin (onglet Site) |
 | `inscription.js` | Formulaire d'inscription, page d'attente, aiguillage vers le bon espace |
 | `admin.js` | Espace administration (tableau de bord, inscriptions, formateurs, certificats, masterclasses, classes) |
@@ -95,7 +95,7 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 
 ## 4. Ce qui se gère sans toucher au code (espace Administration)
 
-**Tous les textes et images des pages publiques**, l'affichage des sections de l'accueil, inscriptions (valider / refuser), formateurs (valider + disciplines + bio), classes (ouvrir / fermer, prix, places), masterclasses (planification, places, lien, inscrits, base de contacts, annonces par Gmail), certificats, **Top projets (images)**, numéro WhatsApp.
+**Tous les textes et images des pages publiques**, l'affichage des sections de l'accueil, inscriptions (valider / refuser), formateurs (valider + disciplines + bio), classes (ouvrir / fermer, prix, places), masterclasses (planification, places, lien, inscrits, base de contacts, annonces et rappels par e-mail), certificats, **Top projets (images)**, numéro WhatsApp.
 
 ---
 
@@ -104,10 +104,11 @@ img/partners/       Logos des partenaires (p1-dark.svg … p6-dark.svg)
 Projet Supabase **« Heartist Academy »** — région Europe centrale.
 
 - **Connexion** : Google, ou code reçu par e-mail (Supabase → Authentication ; e-mails envoyés par Resend depuis inscription@heartistacademy.com ; textes dans Emails → Templates). `MAIL_LOGIN` dans `js/config.js` affiche ou masque la connexion par e-mail.
-- **Tables** : `profiles`, `classes`, `disciplines`, `enrollments`, `sessions`, `attendance_checks`, `absences`, `supports`, `assignments`, `submissions`, `phase_validations` (= validation d'un cours), `certificates`, `masterclasses`, `masterclass_registrations` (réservations et contacts), `notifications`, `site_projects`, `site_content` (textes et images modifiés), `site_testimonials`, `app_settings`, `teacher_classes`, `teacher_disciplines`, `audit_log`.
+- **Tables** : `profiles`, `classes`, `disciplines`, `enrollments`, `sessions`, `attendance_checks`, `absences`, `supports`, `assignments`, `submissions`, `phase_validations` (= validation d'un cours), `certificates`, `masterclasses`, `masterclass_registrations` (réservations et contacts), `masterclass_mails` (journal des envois), `notifications`, `site_projects`, `site_content` (textes et images modifiés), `site_testimonials`, `app_settings`, `teacher_classes`, `teacher_disciplines`, `audit_log`.
 - **Règles métier** (calculs de présence, validation d'un cours, pénalités de retard, ouverture des appels…) : fonctions SQL dans Supabase (`check_in`, `validate_phase`, `fail_phase`, `presence_rate`, `average_grade`, `phase_conditions`, `class_roster`, `deliver_certificate`…). Les **seuils** sont dans la table `app_settings` : `min_presence` (65), `min_average` (5), `late_penalty_per_day` (0,5), `late_penalty_cap` (3), `final_coef` (3), `default_auto_close` (15 min), `whatsapp`.
 - **Sécurité** : chaque table a des règles RLS (un apprenant ne voit que ses données, un formateur que ses classes, l'admin tout). La clé dans `js/config.js` est publique par conception.
 - **Fichiers** (Storage) : `proofs`, `avatars`, `supports` (privés) · `teacher-photos`, `site` (publics, dont les images des Top projets).
+- **E-mails de masterclass** : fonction `masterclass-mail` (Edge Functions), clé dans le secret `RESEND_API_KEY`. Rappels automatiques (24 h avant, puis dans l'heure avant) : tâche planifiée `masterclass-rappels`, toutes les 10 minutes, seulement si le lien Meet est renseigné ; réglage `mc_auto` dans `app_settings`.
 - Les modifications de la base se font dans Supabase (SQL editor), pas dans ce dépôt. Gardez une copie de tout SQL que vous exécutez.
 
 ---

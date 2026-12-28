@@ -1,5 +1,5 @@
 /* MASTERCLASSES — page publique (réserver sa place, Google Agenda) et onglet Administration
-   (planification, inscrits, base de contacts, e-mails préparés dans Gmail). */
+   (planification, inscrits, base de contacts, e-mails envoyés par la fonction Supabase « masterclass-mail »). */
 
 const SITE_URL = "https://heartistacademy.com/";
 const MC_TZ = "Africa/Lubumbashi"; // heure de Goma
@@ -162,9 +162,9 @@ function adMc() {
   const card = (m) => {
     const n = mcRegs(m.id).length,
       old = mcOver(m);
-    return `<div class="card"><div class="row sp"><span><b>${esc(m.title)}</b><br><span class="sm mut">${esc(mcWhen(m))} · ${esc(m.speaker || "Intervenant à confirmer")}</span></span><span class="pill ${n ? "ok" : ""}">${n}${m.capacity ? " / " + m.capacity : ""} inscrit${n > 1 ? "s" : ""}</span></div>${!old && !m.link ? `<div class="warnb">Lien Google Meet manquant : ajoutez-le avec « Modifier ».</div>` : ""}<div class="row" style="margin-top:12px">${n ? `<button class="btn sq" onclick="mcList('${m.id}')">Voir les inscrits</button>` : ""}${old ? "" : `${n ? `<button class="btn sq" onclick="mcMail('${m.id}','rappel')">Écrire aux inscrits</button>` : ""}<button class="btn sq fill" onclick="mcMail('${m.id}','annonce')">Annoncer aux contacts</button><button class="btn sq" onclick="mcForm('${m.id}')">Modifier</button>`}<button class="btn sq" onclick="mcDel('${m.id}')">Supprimer</button></div></div>`;
+    return `<div class="card"><div class="row sp"><span><b>${esc(m.title)}</b><br><span class="sm mut">${esc(mcWhen(m))} · ${esc(m.speaker || "Intervenant à confirmer")}</span></span><span class="pill ${n ? "ok" : ""}">${n}${m.capacity ? " / " + m.capacity : ""} inscrit${n > 1 ? "s" : ""}</span></div>${mcSent(m.id)}${!old && !m.link ? `<div class="warnb">Lien Google Meet manquant : ajoutez-le avec « Modifier ». Aucun rappel ne part sans lui.</div>` : ""}<div class="row" style="margin-top:12px">${n ? `<button class="btn sq" onclick="mcList('${m.id}')">Voir les inscrits</button>` : ""}${old ? "" : `${n ? `<button class="btn sq" onclick="mcMail('${m.id}','rappel')">Écrire aux inscrits</button>` : ""}<button class="btn sq fill" onclick="mcMail('${m.id}','annonce')">Annoncer aux contacts</button><button class="btn sq" onclick="mcForm('${m.id}')">Modifier</button>`}<button class="btn sq" onclick="mcDel('${m.id}')">Supprimer</button></div></div>`;
   };
-  return `<div class="row sp" style="margin-bottom:14px"><h3 style="margin:0">À venir</h3><button class="btn sq fill" onclick="mcForm()">Planifier une masterclass</button></div>${up.map(card).join("") || "<p class='mut'>Aucune masterclass à venir.</p>"}
+  return `<div class="row sp" style="margin-bottom:14px"><h3 style="margin:0">À venir</h3><button class="btn sq fill" onclick="mcForm()">Planifier une masterclass</button></div><label class="mcchk" style="margin:0 0 16px"><input type="checkbox" ${S.set.mc_auto === "0" ? "" : "checked"} onchange="mcAuto(this.checked)"><span>Rappels automatiques aux inscrits, avec le lien Meet : la veille, puis dans l’heure avant le début</span></label>${up.map(card).join("") || "<p class='mut'>Aucune masterclass à venir.</p>"}
  <div class="row sp" style="margin:26px 0 12px"><span><h3 style="margin:0">Base de contacts</h3><span class="sm mut">${C.length} personne${C.length > 1 ? "s" : ""}, dont ${ok} d’accord pour recevoir les annonces</span></span>${C.length ? `<button class="btn sq" onclick="mcCsv()">Exporter (CSV)</button>` : ""}</div>
  ${C.length ? `<div class="wrap card"><table><tr><th>Nom</th><th>E-mail</th><th>Réservations</th><th>Annonces</th><th></th></tr>${C.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${c.n}</td><td>${c.ok ? '<span class="pill ok">Oui</span>' : '<span class="pill">Non</span>'}</td><td>${c.ok ? `<button class="btn sq" data-e="${esc(c.email)}" onclick="mcStop(this.dataset.e)">Désabonner</button> ` : ""}<button class="btn sq" data-e="${esc(c.email)}" onclick="mcForget(this.dataset.e)">Effacer</button></td></tr>`).join("")}</table></div>` : "<p class='mut'>Les personnes qui réservent une place apparaîtront ici.</p>"}
  <h3 style="margin:26px 0 12px">Déjà réalisées</h3>${pa.map(card).join("") || "<p class='mut sm'>Aucune.</p>"}`;
@@ -239,34 +239,90 @@ function mcCsv() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-/* Prépare le message dans Gmail, destinataires en copie cachée, par groupes de 50 */
-function mcMail(id, kind) {
+/* Envoi depuis le site : la fonction « masterclass-mail » (Supabase) choisit les destinataires et envoie */
+async function mcCall(action, id, kind) {
+  const { data, error } = await sb.functions.invoke("masterclass-mail", { body: { action, id, kind } });
+  if (!error) return data;
+  let m = "";
+  try {
+    m = (await error.context.json()).error;
+  } catch (x) {}
+  throw new Error(m || "Le service d’envoi ne répond pas. Réessayez dans un instant.");
+}
+async function mcMail(id, kind) {
   const m = S.adm.mc.find((x) => x.id === id),
-    an = kind === "annonce";
-  const to = an
-    ? mcContacts().filter((c) => c.ok && !c.ids.includes(id)).map((c) => c.email)
-    : mcRegs(id).map((r) => r.email);
-  const su = (an ? "Nouvelle masterclass : " : "Rappel : ") + m.title;
-  const body = [
-    "Bonjour,",
-    an
-      ? `Heartist Academy vous invite à sa prochaine masterclass : « ${m.title} »${m.speaker ? ", avec " + m.speaker : ""}.`
-      : `Votre place est réservée pour la masterclass « ${m.title} »${m.speaker ? ", avec " + m.speaker : ""}.`,
-    "Date : " + mcWhen(m),
-    an ? m.description : m.link ? "Lien Google Meet : " + m.link : "",
-    an ? "Réservez votre place : " + SITE_URL + "#master" : "",
-    "À bientôt,\nHeartist Academy",
-    an ? "Vous recevez ce message car vous avez accepté d’être prévenu(e) de nos masterclasses. Répondez STOP pour ne plus en recevoir." : "",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-  const G = [];
-  for (let i = 0; i < to.length; i += 50) G.push(to.slice(i, i + 50));
-  const url = (g) =>
-    "https://mail.google.com/mail/?view=cm&fs=1&bcc=" + encodeURIComponent(g.join(",")) + "&su=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body);
-  mcModal(`<p class="eb">${an ? "Annoncer aux contacts" : "Écrire aux inscrits"}</p><h3>${esc(m.title)}</h3>${
-    to.length
-      ? `<p class="sm mut">${to.length} destinataire${to.length > 1 ? "s" : ""} en copie cachée. Gmail s’ouvre avec le message prêt : relisez, puis envoyez.</p>${!an && !m.link ? `<div class="warnb">Cette masterclass n’a pas encore de lien Google Meet.</div>` : ""}<pre class="mcpre">${esc(body)}</pre><div class="row">${G.map((g, i) => `<a class="btn fill" target="_blank" rel="noopener" href="${esc(url(g))}">Ouvrir dans Gmail${G.length > 1 ? ` (groupe ${i + 1} / ${G.length})` : ""}</a>`).join("")}</div>`
-      : `<p class="mut">${an ? "Aucun contact à prévenir : personne n’a encore accepté les annonces, ou tous sont déjà inscrits." : "Aucun inscrit."}</p>`
-  }`);
+    an = kind === "annonce",
+    head = `<p class="eb">${an ? "Annoncer aux contacts" : "Écrire aux inscrits"}</p><h3>${esc(m.title)}</h3>`;
+  if (!an && !m.link)
+    return mcModal(`${head}<div class="warnb">Ajoutez d’abord le lien Google Meet : c’est ce que les inscrits attendent.</div><button class="btn fill" onclick="mcForm('${id}')">Ajouter le lien</button>`);
+  mcModal(`${head}<p class="mut">Préparation de l’aperçu…</p>`);
+  const box = $("#mcb");
+  try {
+    const r = await mcCall("preview", id, kind);
+    if ($("#mcb") !== box) return;
+    const s = r.count > 1 ? "s" : "";
+    box.innerHTML = `${head}<p class="sm mut">${
+      r.count
+        ? `${r.count} destinataire${s}. Chacun reçoit son propre e-mail.`
+        : an
+          ? "Personne à prévenir pour l’instant : les contacts d’accord ont déjà réservé ou déjà reçu cette annonce."
+          : "Aucun inscrit pour l’instant."
+    }</p>${r.ready ? "" : `<div class="warnb">Envoi pas encore activé : la clé Resend manque dans Supabase.</div>`}<p class="sm" style="margin:14px 0 6px"><b>Objet :</b> ${esc(r.subject)}</p><iframe class="mcframe" sandbox title="Aperçu de l’e-mail"></iframe><p class="mcerr" id="ml_x" role="alert"></p><div class="row">${r.count ? `<button class="btn fill" id="ml_s" ${r.ready ? "" : "disabled"} onclick="mcSendMail('${id}','${kind}','send')">Envoyer à ${r.count} personne${s}</button>` : ""}<button class="btn" id="ml_t" ${r.ready ? "" : "disabled"} onclick="mcSendMail('${id}','${kind}','test')">M’envoyer un test</button></div><p class="sm mut" id="ml_o">Le test part à ${esc(r.me)}.</p>`;
+    box.querySelector("iframe").srcdoc = r.html;
+  } catch (e) {
+    if ($("#mcb") === box) box.innerHTML = `${head}<p class="mcerr" role="alert">${esc(e.message)}</p>`;
+  }
+}
+async function mcSendMail(id, kind, action) {
+  const box = $("#mcb"),
+    bs = [...box.querySelectorAll(".row button")];
+  bs.forEach((b) => (b.disabled = true));
+  $("#ml_x").textContent = "";
+  $("#ml_o").textContent = "Envoi en cours…";
+  try {
+    const r = await mcCall(action, id, kind);
+    if (action === "test") {
+      if ($("#mcb") === box) $("#ml_o").textContent = "Test envoyé. Regardez votre boîte mail, et les spams.";
+    } else {
+      if ($("#mcb") === box) tmClose();
+      toast(`${r.sent} e-mail${r.sent > 1 ? "s envoyés" : " envoyé"}.`);
+      return loadAdmin();
+    }
+  } catch (e) {
+    if ($("#mcb") === box) {
+      $("#ml_x").textContent = e.message;
+      $("#ml_o").textContent = "";
+    } else toast(e.message);
+  }
+  bs.forEach((b) => (b.disabled = false));
+}
+/* Résumé des envois d'une masterclass */
+function mcSent(id) {
+  const n = (k) => (S.adm.mails || []).filter((x) => x.masterclass_id === id && x.kind === k).length,
+    t = [
+      ["Annonce envoyée à", n("annonce")],
+      ["Message aux inscrits :", n("rappel")],
+      ["Rappel de la veille :", n("auto24")],
+      ["Rappel 1 h avant :", n("auto1")],
+    ].filter((x) => x[1]);
+  return t.length ? `<p class="sm mut" style="margin:10px 0 0">${t.map(([l, c]) => `${l} ${c}`).join(" · ")}</p>` : "";
+}
+function mcAuto(on) {
+  admRun(() => sb.from("app_settings").upsert({ key: "mc_auto", value: on ? "1" : "0" }), on ? "Rappels automatiques activés." : "Rappels automatiques arrêtés.")
+    .then(loadPublic)
+    .then(render);
+}
+
+/* ---------- désabonnement (lien reçu par e-mail : #stop-…) ---------- */
+function stopPg() {
+  return `<section class="s1"><div class="in"><div class="card" style="max-width:520px;margin:auto"><h2>Annonces par <em>e-mail</em></h2>${
+    S.stop === "ok"
+      ? `<p>C’est fait : vous ne recevrez plus nos annonces de masterclasses. Les rappels des masterclasses que vous réservez continuent.</p><button class="btn" onclick="go('home')">Retour à l’accueil</button>`
+      : `<p class="mut">Vous ne souhaitez plus être prévenu(e) de nos prochaines masterclasses ?</p>${S.stop === "ko" ? `<p class="mcerr" role="alert">Ce lien n’est plus valable. Répondez à l’e-mail reçu et nous vous retirerons de la liste.</p>` : ""}<button class="btn fill" onclick="mcUnsub()">Ne plus recevoir les annonces</button>`
+  }</div></div></section>`;
+}
+async function mcUnsub() {
+  const { data, error } = await sb.rpc("masterclass_unsubscribe", { p_id: S.cur });
+  S.stop = !error && data ? "ok" : "ko";
+  render();
 }

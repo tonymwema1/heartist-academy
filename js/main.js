@@ -34,6 +34,7 @@ function render() {
           master,
           about,
           legal,
+          stop: stopPg,
           demo: demoPg,
           classe: classePg,
           login: loginPg,
@@ -77,6 +78,10 @@ async function boot() {
   const fromOAuth = location.search.includes("code=") || location.hash.includes("access_token");
   const h = location.hash.replace("#", "");
   if (["home", "courses", "master", "about", "legal", "login", "dash"].includes(h)) S.pg = h;
+  if (h.startsWith("stop-")) {
+    S.pg = "stop";
+    S.cur = h.slice(5);
+  }
   if (h.startsWith("classe-")) {
     S.pg = "classe";
     S.cur = h.slice(7);

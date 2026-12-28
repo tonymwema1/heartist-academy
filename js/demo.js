@@ -56,6 +56,7 @@ function demoSeed() {
   D.masterclasses = JSON.parse(JSON.stringify(S.mcs));
   D.masterclasses.forEach((m) => (m.link = m.link || null));
   D.masterclass_registrations = [];
+  D.masterclass_mails = [];
   D.masterclasses.forEach((m) =>
     [["Aline Mukendi", "aline"], ["Jonathan Kasereka", "jonathan"], ["Grace Neema", "grace"]].forEach(([n, e], i) => {
       if (i === 2 && new Date(m.starts_at) > new Date()) return;
@@ -645,6 +646,27 @@ function demoClient() {
       signInWithOAuth: async () => ({
         error: { message: "La connexion Google est désactivée en mode démo." },
       }),
+    },
+    functions: {
+      invoke: async (n, { body: b }) => {
+        const m = tbl("masterclasses").find((x) => x.id === b.id),
+          R0 = tbl("masterclass_registrations"),
+          has = (e) => R0.some((r) => r.masterclass_id === b.id && r.email === e),
+          L0 = tbl("masterclass_mails"),
+          to = [...new Set(R0.filter((r) => (b.kind === "annonce" ? r.notify && !has(r.email) && !L0.some((x) => x.masterclass_id === b.id && x.kind === "annonce" && x.email === r.email) : r.masterclass_id === b.id)).map((r) => r.email))];
+        if (b.action === "send") to.forEach((email) => L0.push({ id: uid(), masterclass_id: b.id, kind: b.kind, email }));
+        return {
+          error: null,
+          data: {
+            count: to.length,
+            sent: b.action === "test" ? 1 : to.length,
+            subject: (b.kind === "annonce" ? "Nouvelle masterclass : " : "Rappel : ") + m.title,
+            html: `<div style="font-family:Arial;padding:24px"><b>Heartist Academy</b><h2>${esc(m.title)}</h2><p>${esc(mcWhen(m))}</p><p>Aperçu de démonstration : aucun e-mail n’est envoyé.</p></div>`,
+            ready: true,
+            me: "admin@example.com",
+          },
+        };
+      },
     },
     storage: {
       from: (b) => ({

@@ -32,7 +32,7 @@ function admTab(t) {
   render();
 }
 async function loadAdmin() {
-  const [e, p, tc, td, ce, mc, rg] = await Promise.all([
+  const [e, p, tc, td, ce, mc, rg, ml] = await Promise.all([
     sb.from("enrollments").select("*").order("created_at", { ascending: false }),
     sb.from("profiles").select("*").order("created_at", { ascending: false }),
     sb.from("teacher_classes").select("*"),
@@ -40,6 +40,7 @@ async function loadAdmin() {
     sb.from("certificates").select("*").order("delivered_at", { ascending: false, nullsFirst: true }),
     sb.rpc("admin_masterclasses"),
     sb.from("masterclass_registrations").select("*").order("created_at", { ascending: false }),
+    sb.from("masterclass_mails").select("masterclass_id,kind"),
   ]);
   const A = S.adm;
   A.enr = e.data || [];
@@ -49,6 +50,7 @@ async function loadAdmin() {
   A.cert = ce.data || [];
   A.mc = mc.data || [];
   A.reg = rg.data || [];
+  A.mails = ml.data || [];
   A.P = Object.fromEntries(A.prof.map((x) => [x.id, x]));
   A.url = A.url || {};
   const need = [];
